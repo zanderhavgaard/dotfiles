@@ -10,7 +10,7 @@
 
 input=$(cat)
 
-# --- colors (tasteful on a dark/One Dark background) ---
+# --- colors (ANSI palette, so they follow the terminal theme) ---
 RESET=$'\033[0m'
 DIM=$'\033[2m'
 BOLD=$'\033[1m'
@@ -75,16 +75,17 @@ five_hour="${sl_fields[10]}"
 seven_day="${sl_fields[11]}"
 
 # 1. vim mode — lualine/LazyVim-style inverted block: bold dark foreground on
-# a mode-colored truecolor background, padded as " MODE ".
+# a mode-colored background, padded as " MODE ". ANSI palette colors, like the
+# rest of this script, so the block follows the terminal's theme.
 if [ -n "$vim_mode" ]; then
   case "$vim_mode" in
-    NORMAL) vim_bg=$'\033[48;2;142;189;107m' ;;   # #8ebd6b green
-    INSERT) vim_bg=$'\033[48;2;79;166;237m' ;;     # #4fa6ed blue
-    VISUAL|"VISUAL LINE") vim_bg=$'\033[48;2;191;104;217m' ;;  # #bf68d9 purple
-    COMMAND) vim_bg=$'\033[48;2;204;144;87m' ;;    # #cc9057 orange
-    *) vim_bg=$'\033[48;2;83;89;101m' ;;           # #535965 grey (unknown mode)
+    NORMAL) vim_bg=$'\033[42m' ;;                # green
+    INSERT) vim_bg=$'\033[44m' ;;                # blue
+    VISUAL|"VISUAL LINE") vim_bg=$'\033[45m' ;;  # magenta
+    COMMAND) vim_bg=$'\033[43m' ;;               # yellow
+    *) vim_bg=$'\033[100m' ;;                    # bright black (unknown mode)
   esac
-  vim_fg=$'\033[38;2;14;16;19m'                    # #0e1013 dark foreground
+  vim_fg=$'\033[30m'                             # black
   segments+=("${vim_bg}${vim_fg}${BOLD} ${ICON_VIM} ${vim_mode} ${RESET}")
 fi
 

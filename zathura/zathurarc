@@ -1,45 +1,45 @@
 set selection-clipboard clipboard
 
-# Tokyo Night (same palette as quickshell/Theme.qml)
+# One Dark (dark) (same palette as quickshell/Theme.qml)
 set font                    "MartianMono Nerd Font 9"
 
-set default-bg              "#1A1B26"
-set default-fg              "#C0CAF5"
+set default-bg              "#282C34"
+set default-fg              "#E6E8EB"
 
-set statusbar-bg            "#16161E"
-set statusbar-fg            "#A9B1D6"
-set inputbar-bg             "#16161E"
-set inputbar-fg             "#C0CAF5"
+set statusbar-bg            "#21252B"
+set statusbar-fg            "#C8CCD4"
+set inputbar-bg             "#21252B"
+set inputbar-fg             "#E6E8EB"
 
-set notification-bg         "#16161E"
-set notification-fg         "#C0CAF5"
-set notification-error-bg   "#16161E"
-set notification-error-fg   "#F7768E"
-set notification-warning-bg "#16161E"
-set notification-warning-fg "#E0AF68"
+set notification-bg         "#21252B"
+set notification-fg         "#E6E8EB"
+set notification-error-bg   "#21252B"
+set notification-error-fg   "#E86671"
+set notification-warning-bg "#21252B"
+set notification-warning-fg "#E5C07B"
 
-set completion-bg           "#16161E"
-set completion-fg           "#A9B1D6"
-set completion-group-bg     "#16161E"
-set completion-group-fg     "#7AA2F7"
-set completion-highlight-bg "#283457"
-set completion-highlight-fg "#C0CAF5"
+set completion-bg           "#21252B"
+set completion-fg           "#C8CCD4"
+set completion-group-bg     "#21252B"
+set completion-group-fg     "#61AFEF"
+set completion-highlight-bg "#2e4152"
+set completion-highlight-fg "#E6E8EB"
 
-set index-bg                "#1A1B26"
-set index-fg                "#C0CAF5"
-set index-active-bg         "#283457"
-set index-active-fg         "#C0CAF5"
+set index-bg                "#282C34"
+set index-fg                "#E6E8EB"
+set index-active-bg         "#2e4152"
+set index-active-fg         "#E6E8EB"
 
-# search hits: bg_visual blue, the current one orange
-set highlight-color         "rgba(61, 89, 161, 0.5)"
-set highlight-fg            "#C0CAF5"
-set highlight-active-color  "rgba(255, 158, 100, 0.5)"
+# search hits: diff_text blue, the current one orange
+set highlight-color         "rgba(44, 83, 114, 0.6)"
+set highlight-fg            "#E6E8EB"
+set highlight-active-color  "rgba(209, 154, 102, 0.5)"
 
 set render-loading          true
-set render-loading-bg       "#1A1B26"
-set render-loading-fg       "#565F89"
+set render-loading-bg       "#282C34"
+set render-loading-fg       "#5c6370"
 
 # ctrl+r: dark mode for documents (paper → bg, ink → fg)
-set recolor-lightcolor      "#1A1B26"
-set recolor-darkcolor       "#C0CAF5"
+set recolor-lightcolor      "#282C34"
+set recolor-darkcolor       "#E6E8EB"
 set recolor-keephue         true

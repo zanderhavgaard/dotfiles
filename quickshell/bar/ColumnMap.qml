@@ -4,7 +4,8 @@ import qs.services
 
 // A to-scale sketch of the columns on this output's active workspace:
 // one bar per column (width ∝ column width), split per stacked window.
-// Blue: the focused window; bright: on screen; dim: scrolled out of view.
+// Accent (Theme.accent): the focused window; bright: on screen; dim: scrolled
+// out of view.
 // Click: overview.
 MouseArea {
     id: root
@@ -23,7 +24,6 @@ MouseArea {
         return Math.min(22, units > 0 ? room / units : 22);
     }
 
-    visible: columns.length > 0
     implicitWidth: row.width
     implicitHeight: 18
     cursorShape: Qt.PointingHandCursor
@@ -50,7 +50,7 @@ MouseArea {
                         width: Math.max(3, Math.round(col.modelData.width / root.outputWidth * root.full))
                         height: Math.max(3, Math.round(modelData.height / col.total
                             * (root.implicitHeight - 2 * (col.modelData.windows.length - 1))))
-                        radius: 2
+                        radius: Theme.radiusSmall
                         color: modelData.focused ? Theme.accent
                              : modelData.shown ? Theme.fgDark
                              : Theme.gutter

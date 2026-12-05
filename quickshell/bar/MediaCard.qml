@@ -58,15 +58,15 @@ HoverCard {
                 id: track
                 anchors { left: parent.left; right: parent.right; bottom: times.top; bottomMargin: 4 }
                 height: 4
-                radius: 2
+                radius: Theme.radiusSmall
                 color: Theme.bgHighlight
 
                 Rectangle {
                     width: root.player && root.player.length > 0
                         ? parent.width * Math.min(1, root.player.position / root.player.length) : 0
                     height: parent.height
-                    radius: 2
-                    color: Theme.magenta
+                    radius: Theme.radiusSmall
+                    color: Theme.purple
                 }
             }
             Mono {

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Io
 import qs
 
-// Hover card above the bar clock: UTC, Atlanta, Tokyo, Auckland.
+// Hover card below the bar clock: UTC, Atlanta, Tokyo, Auckland.
 // Times come from `date` with TZ set, so DST (Atlanta and New Zealand have
 // it, Japan doesn't) follows the system tzdata instead of hand-coded offsets.
 HoverCard {

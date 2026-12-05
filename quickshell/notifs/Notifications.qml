@@ -11,7 +11,7 @@ import qs.services
 Scope {
     id: root
 
-    // small pill button in the center's header
+    // small outlined button in the center's header
     component HeaderButton: MouseArea {
         id: hb
         property string text
@@ -23,7 +23,7 @@ Scope {
 
         Rectangle {
             anchors.fill: parent
-            radius: height / 2
+            radius: Theme.radiusSmall
             color: hb.highlight ? Qt.alpha(Theme.yellow, 0.16) : hb.containsMouse ? Theme.bgHighlight : "transparent"
             border.width: 1
             border.color: hb.highlight ? Theme.yellow : Theme.gutter

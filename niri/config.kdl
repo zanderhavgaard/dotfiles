@@ -136,12 +136,12 @@ layout {
     // lets it show in the normal view as well as the overview.
     background-color "transparent"
 
-    // border instead of focus-ring (Tokyo Night)
+    // border instead of focus-ring (One Dark, see quickshell/Theme.qml)
     border {
         width 2
-        active-color "#7aa2f7"   // blue
-        inactive-color "#292e42" // bg_highlight
-        urgent-color "#f7768e"   // red
+        active-color "#61afef"   // blue, the shell's focus colour
+        inactive-color "#393f4a" // bg2
+        urgent-color "#e86671"   // red
     }
 
     // soft shadows under windows, like the shell's cards
@@ -224,11 +224,11 @@ window-rule {
     draw-border-with-background false
 }
 
-// Round every window's corners, and clip it to that shape. Windows with
-// client-side decorations (Firefox) otherwise draw over the area where niri
-// paints the border, hiding it everywhere except their own bottom corners.
+// Square windows, like the shell. Set a radius here to round them again: the
+// clip keeps windows with client-side decorations (Firefox) from drawing
+// over the area where niri paints the border.
 window-rule {
-    geometry-corner-radius 12
+    geometry-corner-radius 0
     clip-to-geometry true
 }
 

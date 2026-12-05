@@ -1,0 +1,16 @@
+# One Dark (dark), from navarasu/onedark.nvim extras/lazygit (v1.2.3), with
+# blue focus (as quickshell and niri) and the lifted dim grey for inactive panels
+gui:
+  theme:
+    activeBorderColor: ["#61afef", "bold"]
+    inactiveBorderColor: ["#7f8591"]
+    searchingActiveBorderColor: ["#d19a66", "bold"]
+    optionsTextColor: ["#61afef"]
+    selectedLineBgColor: ["#31353f"]
+    inactiveViewSelectedLineBgColor: ["#31353f"]
+    cherryPickedCommitFgColor: ["#61afef"]
+    cherryPickedCommitBgColor: ["#3b3f4c"]
+    markedBaseCommitFgColor: ["#61afef"]
+    markedBaseCommitBgColor: ["#e5c07b"]
+    unstagedChangesColor: ["#e86671"]
+    defaultFgColor: ["#c8ccd4"]

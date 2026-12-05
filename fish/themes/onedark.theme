@@ -1,0 +1,41 @@
+# name: 'One Dark'
+# preferred_background: 282c34
+# Same palette as quickshell/Theme.qml (navarasu/onedark.nvim "dark").
+
+fish_color_normal c8ccd4
+# blue commands, purple keywords, cyan options/arguments
+fish_color_command 61afef
+fish_color_keyword c678dd
+fish_color_param c8ccd4
+fish_color_option 56b6c2
+# green strings, cyan escapes, purple operators
+fish_color_quote 98c379
+fish_color_escape 56b6c2
+fish_color_operator c678dd
+fish_color_redirection c8ccd4
+fish_color_end d19a66
+fish_color_error e86671
+# the readable-comment blue (helix/themes/onedark-custom.toml)
+fish_color_comment 6a9fb5
+fish_color_autosuggestion 7f8591
+fish_color_valid_path --underline
+fish_color_selection c8ccd4 --bold --background=2e4152
+fish_color_search_match --background=2e4152
+fish_color_history_current --bold
+fish_color_cancel --reverse
+# prompt bits (starship draws the prompt, but fish's own functions use these)
+fish_color_cwd 61afef
+fish_color_cwd_root e86671
+fish_color_user 98c379
+fish_color_host 61afef
+fish_color_host_remote e5c07b
+fish_color_status e86671
+
+fish_pager_color_prefix 61afef --bold
+fish_pager_color_completion c8ccd4
+fish_pager_color_description aab0bb
+fish_pager_color_progress c8ccd4 --background=393f4a
+fish_pager_color_selected_background --background=2e4152
+fish_pager_color_selected_prefix 61afef --bold
+fish_pager_color_selected_completion e6e8eb
+fish_pager_color_selected_description c8ccd4

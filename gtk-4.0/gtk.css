@@ -1,8 +1,8 @@
-/* libadwaita (GTK4): Tokyo Night. See tokyonight.css. */
-@import url("tokyonight.css");
+/* libadwaita (GTK4): One Dark (dark). See onedark.css. */
+@import url("onedark.css");
 
 /* libadwaita 1.6+ takes the accent from the system accent setting through
- * CSS variables; pin it to Tokyo Night's blue too. */
+ * CSS variables; pin it to One Dark's blue too. */
 :root {
   --accent-bg-color: @accent_bg_color;
   --accent-fg-color: @accent_fg_color;

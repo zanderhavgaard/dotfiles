@@ -2,7 +2,7 @@ import QtQuick
 import qs
 import qs.services
 
-// Hover card above the ↑N update count: package, old → new version.
+// Hover card below the update count: package, old → new version.
 // Kernel packages are yellow, since they mean a reboot afterwards.
 HoverCard {
     id: root

@@ -34,10 +34,11 @@ PanelWindow {
     Card {
         id: card
         // below the bar, right-aligned to the icon, kept on screen
-        width: Math.max(200, Math.min(360, list.implicitWidth + 2))
+        width: Math.max(200, Math.min(360, list.implicitWidth))
         height: header.height + list.implicitHeight + 12
         x: Math.max(Theme.gap, Math.min(root.width - width - Theme.gap, root.anchorX - width + 20))
-        y: Theme.gap + Theme.barSize + Theme.popupOffset - 5
+        // level with the hover cards, which hang popupOffset below an item
+        y: Theme.barGap + Theme.tileHeight + Theme.popupOffset
         focus: true
         Keys.onEscapePressed: root.dismissed()
 
@@ -48,8 +49,7 @@ PanelWindow {
 
         Item {
             id: header
-            x: 1
-            width: parent.width - 2
+            width: parent.width
             height: 34
 
             Label {
@@ -67,9 +67,8 @@ PanelWindow {
 
         TrayMenuList {
             id: list
-            x: 1
             y: header.height + 6
-            width: parent.width - 2
+            width: parent.width
             handle: root.trayItem ? root.trayItem.menu : null
             onDone: root.dismissed()
         }

@@ -5,8 +5,10 @@ import Quickshell.Wayland
 import qs
 import qs.services
 
-// A floating, rounded bar along the top edge.
-//   workspaces · column map · kernel · updates ... date time ... media · status · tray
+// A bar along the top edge, one flat colour, split into segments
+// (Tile.qml, Module.qml) by 1px seams: docked (full width, flush, a 1px rule
+// below instead of a shadow) or floating, set by Theme.barGap.
+//   workspaces │ column map │ kernel │ updates ...... media │ status │ tray │ date time
 PanelWindow {
     id: bar
 
@@ -22,10 +24,10 @@ PanelWindow {
         left: true
         right: true
     }
-    // the card plus the gap above it; the window reaches Theme.shadowPad
-    // further for the shadow, which is outside the input mask
-    exclusiveZone: Theme.gap + Theme.barSize
-    implicitHeight: Theme.gap + Theme.barSize + Theme.shadowPad
+    // the bar plus any gap above it; floating, the window reaches
+    // Theme.shadowPad further for the shadow, which is outside the input mask
+    exclusiveZone: Theme.barGap + Theme.barSize
+    implicitHeight: Theme.barGap + Theme.barSize + (Theme.barDocked ? 0 : Theme.shadowPad)
     color: "transparent"
     mask: Region { item: card }
     WlrLayershell.namespace: "qs-bar"
@@ -41,44 +43,50 @@ PanelWindow {
         enabled: bar.primary && Status.idleInhibited
     }
 
-    component Divider: Rectangle {
-        Layout.leftMargin: 6
-        Layout.rightMargin: 6
-        implicitWidth: 1
-        implicitHeight: 16
-        color: Theme.gutter
-    }
-
     Card {
         id: card
-        x: Theme.gap
-        y: Theme.gap
-        width: bar.width - 2 * Theme.gap
+        x: Theme.barGap
+        y: Theme.barGap
+        width: bar.width - 2 * Theme.barGap
         height: Theme.barSize
+        shadow: !Theme.barDocked
+
+        // docked: a rule along the bottom edge instead of the shadow
+        Rectangle {
+            visible: Theme.barDocked
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 1
+            color: Theme.gutter
+        }
 
         // ---- left: workspaces, column map, kernel, updates ---------------
         RowLayout {
             anchors {
                 left: parent.left
-                leftMargin: 7
-                verticalCenter: parent.verticalCenter
+                top: parent.top
             }
-            spacing: 2
+            spacing: Theme.tileGap
 
-            Workspaces {
-                output: bar.output
-            }
-
-            ColumnMap {
-                Layout.leftMargin: 10
-                output: bar.output
-                outputWidth: bar.screen.width
+            Tile {
+                pad: 0
+                seamRight: true
+                Workspaces { output: bar.output }
             }
 
-            Divider {}
+            Tile {
+                seamRight: true
+                // only while the active workspace has columns
+                visible: columnMap.columns.length > 0
+                ColumnMap {
+                    id: columnMap
+                    output: bar.output
+                    outputWidth: bar.screen.width
+                }
+            }
 
             // "reboot" in yellow once linux was upgraded under the running kernel
             Module {
+                seamRight: true
                 icon: Theme.glyph.linux
                 iconColor: Status.kernelStale ? Theme.yellow : Theme.subtext
                 text: Status.kernelStale ? "reboot" : Status.kernel
@@ -89,6 +97,7 @@ PanelWindow {
             // hover: the package list; click: paru
             Module {
                 id: updates
+                seamRight: true
                 visible: Status.updates > 0
                 icon: Theme.glyph.updates
                 iconColor: Theme.orange
@@ -99,65 +108,25 @@ PanelWindow {
             }
         }
 
-        // ---- middle: date + time -------------------------------------------
-        // click switches the date between Tue 3 Nov and 十一月三日 火曜日,
-        // hover shows the world clock
-        MouseArea {
-            id: clockArea
-            anchors.centerIn: parent
-            implicitWidth: dateTime.implicitWidth + 16
-            implicitHeight: Theme.barSize - 12
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Status.japaneseDate = !Status.japaneseDate
-
-            WorldClock { anchorItem: clockArea }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: Theme.radiusSmall
-                color: Theme.bgHighlight
-                opacity: clockArea.containsMouse ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
-            }
-
-            Row {
-                id: dateTime
-                anchors.centerIn: parent
-                spacing: 10
-
-                Label {
-                    anchors.baseline: time.baseline
-                    text: Status.japaneseDate ? Theme.kanjiDate(clock.date) : Theme.englishDate(clock.date)
-                    color: Theme.fgDark
-                    font.family: Status.japaneseDate ? Theme.japanese : Theme.sans
-                    font.pixelSize: 13
-                }
-                Mono {
-                    id: time
-                    text: Qt.formatTime(clock.date, "hh:mm")
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                }
-            }
-        }
-
-        // ---- right: media, status, tray --------------------------------------
+        // ---- right: media, status, tray, clock ---------------------------------
         RowLayout {
             anchors {
                 right: parent.right
-                rightMargin: 7
-                verticalCenter: parent.verticalCenter
+                top: parent.top
             }
-            spacing: 2
+            spacing: Theme.tileGap
 
-            MediaRing {
-                Layout.rightMargin: 6
+            Tile {
+                seamLeft: true
+                pad: 6
+                visible: mediaRing.player !== null
+                MediaRing { id: mediaRing }
             }
 
             // click: mute toggle, scroll: level. A live mic is yellow so it's noticed.
             Module {
                 id: mic
+                seamLeft: true
                 icon: Status.micMuted ? Theme.glyph.micOff : Theme.glyph.mic
                 iconColor: Status.micMuted ? Theme.subtext : Theme.yellow
                 text: Status.micMuted ? "" : Math.round(Status.micVolume * 100)
@@ -174,6 +143,7 @@ PanelWindow {
 
             Module {
                 id: vol
+                seamLeft: true
                 icon: Status.muted ? Theme.glyph.volumeOff
                     : Theme.glyph.volume[Math.min(2, Math.floor(Status.volume * 3))]
                 iconColor: Status.muted ? Theme.subtext : Theme.fgDark
@@ -189,6 +159,7 @@ PanelWindow {
             }
 
             Module {
+                seamLeft: true
                 visible: Status.brightness >= 0
                 icon: Theme.glyph.brightness
                 text: Status.brightness
@@ -198,6 +169,7 @@ PanelWindow {
 
             Module {
                 id: bat
+                seamLeft: true
                 visible: Status.hasBattery
                 readonly property color level: Status.charging ? Theme.green
                     : Status.batteryPercent <= 15 ? Theme.red
@@ -218,10 +190,12 @@ PanelWindow {
 
             Module {
                 id: net
+                seamLeft: true
                 icon: Status.network === "" ? Theme.glyph.wifiOff
                     : Status.netDevice.startsWith("e") ? Theme.glyph.ethernet
                     : Theme.glyph.wifi
-                iconColor: Status.network === "" ? Theme.red : Theme.fgDark
+                // cyan: the network family's hue (the VPN shares it)
+                iconColor: Status.network === "" ? Theme.red : Theme.cyan
                 // the connection (wifi) name, cut short if it's long
                 text: Status.network.length > 20 ? Status.network.slice(0, 19) + "…" : Status.network
                 onLeftClicked: Status.inTerminal(["nmtui"])
@@ -232,6 +206,7 @@ PanelWindow {
             // left click: netbird, right click: mullvad
             Module {
                 id: vpn
+                seamLeft: true
                 icon: Status.vpnState === "disconnected" ? Theme.glyph.vpnOff : Theme.glyph.vpnOn
                 iconColor: Theme.stateColor(Status.vpnState)
                 // which are up (or coming up): NB, MV, NB+MV; nothing when off
@@ -245,6 +220,7 @@ PanelWindow {
             }
 
             Module {
+                seamLeft: true
                 text: Niri.layoutShort
                 textColor: Theme.fgDark
                 onLeftClicked: Niri.action(["switch-layout", "next"])
@@ -252,6 +228,7 @@ PanelWindow {
 
             // notifications. Click: center, right-click: do-not-disturb
             Module {
+                seamLeft: true
                 icon: Notifs.dnd ? Theme.glyph.bellOff : Notifs.count > 0 ? Theme.glyph.bellBadge : Theme.glyph.bell
                 iconColor: Notifs.dnd ? Theme.yellow
                     : Notifs.centerOpen || Notifs.count > 0 ? Theme.fg
@@ -263,16 +240,58 @@ PanelWindow {
 
             // idle inhibitor: yellow while the screen is kept awake
             Module {
+                seamLeft: true
                 icon: Status.idleInhibited ? Theme.glyph.awake : Theme.glyph.sleepy
                 iconColor: Status.idleInhibited ? Theme.yellow : Theme.subtext
                 onLeftClicked: Status.idleInhibited = !Status.idleInhibited
             }
 
-            Divider { visible: tray.count > 0 }
+            Tile {
+                seamLeft: true
+                visible: tray.count > 0
+                Tray { id: tray }
+            }
 
-            Tray {
-                id: tray
-                Layout.rightMargin: 6
+            // date + time, last on the right. Click switches the date (and the
+            // workspace numerals) between Tue 3 Nov and 十一月三日 火曜日;
+            // hover shows the world clock
+            MouseArea {
+                id: clockArea
+                implicitWidth: dateTime.implicitWidth + 24
+                implicitHeight: Theme.tileHeight
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Status.japaneseDate = !Status.japaneseDate
+
+                WorldClock { anchorItem: clockArea }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: clockArea.containsMouse ? Theme.bgHighlight : Theme.tile
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                }
+
+                Row {
+                    id: dateTime
+                    anchors.centerIn: parent
+                    spacing: 10
+
+                    Label {
+                        anchors.baseline: time.baseline
+                        text: Status.japaneseDate ? Theme.kanjiDate(clock.date) : Theme.englishDate(clock.date)
+                        color: Theme.fgDark
+                        font.family: Status.japaneseDate ? Theme.japanese : Theme.sans
+                        font.pixelSize: 13
+                    }
+                    Mono {
+                        id: time
+                        text: Qt.formatTime(clock.date, "hh:mm")
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                    }
+                }
+
+                Seams { atLeft: true }
             }
         }
     }

@@ -25,7 +25,9 @@ Card {
     // in the center: flat, one step up from the panel
     shadow: !inCenter
     color: inCenter ? Theme.bg : Theme.bgDark
-    border.color: critical ? Theme.red : inCenter ? Theme.bgHighlight : Theme.gutter
+    // borderless like every card; critical ones get a red outline
+    border.width: critical ? 1 : 0
+    border.color: Theme.red
 
     MouseArea {
         id: hover
@@ -41,7 +43,7 @@ Card {
         y: 14
         width: 36
         height: 36
-        radius: 10
+        radius: Theme.radiusSmall
         color: icon.visible ? "transparent" : Qt.alpha(card.critical ? Theme.red : Theme.accent, 0.16)
 
         IconImage {
@@ -105,7 +107,7 @@ Card {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    radius: Theme.radiusSmall
                     color: closeArea.containsMouse ? Theme.bgHighlight : "transparent"
                 }
                 Icon {

@@ -42,24 +42,25 @@ config.bind(",n", "config-cycle content.user_stylesheets  /home/zander/Applicati
 
 # base16-qutebrowser (https://github.com/theova/base16-qutebrowser)
 # Base16 qutebrowser template by theova
-# OneDark scheme by Lalit Magant (http://github.com/tilal6991)
+# OneDark scheme by Lalit Magant (http://github.com/tilal6991), recoloured to
+# onedark.nvim "dark" (same palette as quickshell/Theme.qml)
 
 base00 = "#282c34"
-base01 = "#353b45"
-base02 = "#3e4451"
-base03 = "#545862"
-base04 = "#565c64"
-base05 = "#abb2bf"
-base06 = "#b6bdca"
-base07 = "#c8ccd4"
-base08 = "#e06c75"
+base01 = "#21252b"
+base02 = "#393f4a"
+base03 = "#31353f"
+base04 = "#5c6370"
+base05 = "#c8ccd4"
+base06 = "#e6e8eb"
+base07 = "#e6e8eb"
+base08 = "#e86671"
 base09 = "#d19a66"
 base0A = "#e5c07b"
 base0B = "#98c379"
 base0C = "#56b6c2"
 base0D = "#61afef"
 base0E = "#c678dd"
-base0F = "#be5046"
+base0F = "#993939"
 
 # set qutebrowser colors
 

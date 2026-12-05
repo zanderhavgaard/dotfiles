@@ -1,0 +1,99 @@
+/* One Dark (onedark.nvim "dark") for GTK3 (adw-gtk3) and GTK4 (libadwaita).
+ * Same palette and roles as quickshell/Theme.qml; only the colours change.
+ * Shapes stay libadwaita's own (rounded) on purpose, though the shell is
+ * square: overriding them takes per-widget rules that libadwaita updates break.
+ *
+ * Imported by gtk-4.0/gtk.css and gtk-3.0/gtk.css. Only @define-color and
+ * plain rules here, so GTK3 can parse it too. GTK4-only bits (CSS variables)
+ * live in gtk-4.0/gtk.css.
+ */
+
+/* ---- palette (names from navarasu/onedark.nvim, roles from quickshell) -- */
+@define-color bg_dark #21252b;      /* bg_d */
+@define-color bg #282c34;           /* bg0 */
+@define-color bg_float #31353f;     /* bg1 */
+@define-color bg_highlight #393f4a; /* bg2 */
+@define-color bg_visual #2e4152;    /* blue at 20% over bg_d */
+@define-color fg #e6e8eb;           /* primary text, lifted above fg #abb2bf as in the shell */
+@define-color blue #61afef;
+@define-color green #98c379;
+@define-color yellow #e5c07b;
+@define-color red #e86671;
+@define-color red1 #993939;         /* dark_red */
+
+/* ---- libadwaita named colors (adw-gtk3 uses the same names) ------------- */
+@define-color accent_color @blue;
+@define-color accent_bg_color @blue;
+@define-color accent_fg_color @bg_dark;
+
+@define-color destructive_color @red;
+@define-color destructive_bg_color @red1;
+@define-color destructive_fg_color @fg;
+
+@define-color success_color @green;
+@define-color success_bg_color @green;
+@define-color success_fg_color @bg_dark;
+
+@define-color warning_color @yellow;
+@define-color warning_bg_color @yellow;
+@define-color warning_fg_color @bg_dark;
+
+@define-color error_color @red;
+@define-color error_bg_color @red1;
+@define-color error_fg_color @fg;
+
+@define-color window_bg_color @bg;
+@define-color window_fg_color @fg;
+
+@define-color view_bg_color @bg_dark;
+@define-color view_fg_color @fg;
+
+@define-color headerbar_bg_color @bg_dark;
+@define-color headerbar_fg_color @fg;
+@define-color headerbar_border_color @bg_highlight;
+@define-color headerbar_backdrop_color @bg_dark;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color headerbar_darker_shade_color rgba(0, 0, 0, 0.5);
+
+@define-color sidebar_bg_color @bg_dark;
+@define-color sidebar_fg_color @fg;
+@define-color sidebar_backdrop_color @bg_dark;
+@define-color sidebar_border_color @bg_highlight;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color secondary_sidebar_bg_color @bg;
+@define-color secondary_sidebar_fg_color @fg;
+@define-color secondary_sidebar_backdrop_color @bg;
+@define-color secondary_sidebar_border_color @bg_highlight;
+@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color card_bg_color @bg_float;
+@define-color card_fg_color @fg;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color dialog_bg_color @bg;
+@define-color dialog_fg_color @fg;
+
+@define-color popover_bg_color @bg_dark;
+@define-color popover_fg_color @fg;
+@define-color popover_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color thumbnail_bg_color @bg_float;
+@define-color thumbnail_fg_color @fg;
+
+@define-color shade_color rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color @bg_dark;
+
+/* ---- details ----------------------------------------------------------- */
+/* floating surfaces stay borderless, like the shell's cards: libadwaita's
+ * own shadow sets them apart */
+
+*:focus-visible {
+  outline-color: alpha(@blue, 0.6);
+}
+
+selection,
+*:selected {
+  background-color: @bg_visual;
+  color: @fg;
+}

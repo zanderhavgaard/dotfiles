@@ -20,8 +20,8 @@ set -q SSH_CONNECTION; or set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socke
 
 status is-interactive; and begin
 
-    # colours: Tokyo Night, from themes/tokyonight.theme
-    fish_config theme choose tokyonight
+    # colours: One Dark (dark), from themes/onedark.theme
+    fish_config theme choose onedark
 
     alias task go-task
 
@@ -49,6 +49,12 @@ status is-interactive; and begin
 
     # Interactive shell initialisation
     fzf --fish | source
+    # One Dark (dark), from onedark.nvim's extras/fzf; bg left to the
+    # terminal so ghostty's opacity shows through
+    set -gx FZF_DEFAULT_OPTS "--color=fg:#c8ccd4,bg:-1,hl:#d19a66" \
+        "--color=fg+:#e6e8eb,bg+:#31353f,hl+:#d19a66,gutter:-1" \
+        "--color=info:#e5c07b,prompt:#61afef,pointer:#e86671,marker:#98c379" \
+        "--color=spinner:#c678dd,header:#56b6c2,border:#3b3f4c"
 
     set fish_greeting # Disable greeting
 

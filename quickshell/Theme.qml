@@ -3,25 +3,29 @@ pragma Singleton
 import Quickshell
 import QtQuick
 
-// Tokyo Night (night), "refined": floating rounded surfaces, 1px borders,
-// soft shadows. Blue is focus (matches niri's active border).
+// One Dark (onedark.nvim "dark"), square: floating surfaces with square
+// corners, borderless cards on soft shadows. Blue is focus (matches niri's
+// active border). Text greys are lifted above the palette's for contrast on
+// bg_d (WCAG ratios in the comments).
 Singleton {
-    // palette (names from folke/tokyonight.nvim)
-    readonly property color bgDark: "#16161e"      // bar, cards
-    readonly property color bg: "#1a1b26"
-    readonly property color bgHighlight: "#292e42" // hover, dividers, empty tracks
-    readonly property color bgVisual: "#283457"    // selection
-    readonly property color gutter: "#3b4261"      // card borders
-    readonly property color comment: "#565f89"     // decoration only: too dim for text
-    readonly property color subtext: "#828bb8"     // muted text that must stay readable
-    readonly property color fgDark: "#a9b1d6"      // secondary text, idle icons
-    readonly property color fg: "#c0caf5"
-    readonly property color blue: "#7aa2f7"
-    readonly property color magenta: "#bb9af7"
-    readonly property color green: "#9ece6a"
-    readonly property color yellow: "#e0af68"
-    readonly property color orange: "#ff9e64"
-    readonly property color red: "#f7768e"
+    // palette (names from navarasu/onedark.nvim, style "dark")
+    readonly property color bgDark: "#21252b"      // bg_d: bar, cards
+    readonly property color bg: "#282c34"          // bg0
+    readonly property color bgHighlight: "#393f4a" // bg2: hover, dividers, empty tracks
+    readonly property color bgVisual: "#2e4152"    // selection: blue at 20% over bg_d (not in the palette)
+    readonly property color gutter: "#4b5263"      // dividers, seams, inner borders, the docked bar's bottom rule (Atom's gutter grey)
+    readonly property color tile: bgDark           // the bar's segments: same as the bar, told apart by 1px seams
+    readonly property color comment: "#7f8591"     // decoration only (4.2:1); lifted from grey #5c6370
+    readonly property color subtext: "#aab0bb"     // muted text that must stay readable (7.1:1)
+    readonly property color fgDark: "#c8ccd4"      // secondary text, idle icons (9.6:1); lifted from fg #abb2bf
+    readonly property color fg: "#e6e8eb"          // primary text (12.5:1, not in the palette)
+    readonly property color blue: "#61afef"
+    readonly property color purple: "#c678dd"
+    readonly property color cyan: "#56b6c2"
+    readonly property color green: "#98c379"
+    readonly property color yellow: "#e5c07b"
+    readonly property color orange: "#d19a66"
+    readonly property color red: "#e86671"
 
     readonly property color accent: blue
 
@@ -32,11 +36,19 @@ Singleton {
     readonly property string icons: "Symbols Nerd Font"
     readonly property string japanese: "IBM Plex Sans JP"
 
-    readonly property int barSize: 38     // bar thickness, either orientation
+    readonly property int barSize: 30     // bar thickness
+    readonly property int tileGap: 0      // between the bar's segments (Tile.qml); seams mark the edges
     readonly property int gap: 10         // between floating surfaces and screen edges
+    readonly property int barGap: 0       // bar to screen edge: 0 docks it, gap floats it
+    readonly property bool barDocked: barGap === 0
+    // segments fill the bar; docked, they stop above the 1px bottom rule
+    readonly property int tileHeight: barSize - (barDocked ? 1 : 0)
     readonly property int inset: 14       // left/right padding inside cards
-    readonly property int radius: 12      // cards, bar
-    readonly property int radiusSmall: 8  // rows, buttons, pills
+    // square: every corner in the shell reads these two. Rounded was 12 and
+    // 8; Qt caps a radius at half the shorter side, so small parts turn into
+    // pills and dots on their own
+    readonly property int radius: 0       // cards, bar, large surfaces
+    readonly property int radiusSmall: 0  // rows, buttons, bars, tiles
     // windows holding a card are this much bigger on each side, so the
     // card's shadow isn't cut off; the extra is masked out for input
     readonly property int shadowPad: 28
@@ -105,9 +117,10 @@ Singleton {
         return d.toLocaleDateString(_en, "dddd d MMMM");
     }
 
-    // connected / connecting / anything else (VPN states)
+    // connected / connecting / anything else (VPN states). Cyan is the
+    // network family's hue (wifi icon, VPN).
     function stateColor(state) {
-        return state === "connected" ? green
+        return state === "connected" ? cyan
             : state === "connecting" || state === "disconnecting" ? yellow
             : subtext;
     }

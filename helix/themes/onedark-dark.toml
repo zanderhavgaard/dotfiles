@@ -1,0 +1,21 @@
+# onedark.nvim's "dark" style (navarasu/onedark.nvim, lua/onedark/palette.lua)
+# on top of helix's onedark, whose Atom palette it nearly matches: same
+# highlight groups, colours pinned to the shell's. Keeps the readable comment
+# colour from onedark-custom.
+inherits = "onedark-custom"
+
+[palette]
+yellow = "#e5c07b"
+blue = "#61afef"
+red = "#e86671"
+purple = "#c678dd"
+green = "#98c379"
+gold = "#d19a66"        # orange
+cyan = "#56b6c2"
+white = "#c8ccd4"       # fg #abb2bf, lifted for contrast as in the shell
+black = "#282c34"       # bg0
+light-black = "#31353f" # bg1: cursorline, statusline
+faint-gray = "#3b3f4c"  # bg3: secondary selections
+gray = "#3e4452"        # popups, menus, primary selection (Atom's)
+light-gray = "#848b98"  # light_grey
+linenr = "#5c6370"      # grey

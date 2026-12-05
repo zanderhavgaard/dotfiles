@@ -1,0 +1,97 @@
+# One Dark (onedark.nvim "dark"), mapped from tokyonight.yaml role for role
+k9s:
+  body:
+    bgColor: '#282c34'
+    fgColor: '#e6e8eb'
+    logoColor: '#98c379'
+  dialog:
+    bgColor: '#282c34'
+    buttonBgColor: '#98c379'
+    buttonFgColor: '#e6e8eb'
+    buttonFocusBgColor: '#61afef'
+    buttonFocusFgColor: '#21252b'
+    fgColor: '#21252b'
+    fieldFgColor: '#61afef'
+    labelFgColor: '#d19a66'
+  frame:
+    border:
+      fgColor: '#98c379'
+      focusColor: '#98c379'
+    crumbs:
+      activeColor: '#e5c07b'
+      bgColor: '#98c379'
+      fgColor: '#21252b'
+    menu:
+      fgColor: '#e6e8eb'
+      keyColor: '#e5c07b'
+      numKeyColor: '#e5c07b'
+    status:
+      addColor: '#e6e8eb'
+      completedColor: '#e6e8eb'
+      errorColor: '#e86671'
+      highlightColor: '#e5c07b'
+      killColor: '#c678dd'
+      modifyColor: '#98c379'
+      newColor: '#61afef'
+      pendingColor: '#d19a66'
+    title:
+      bgColor: '#282c34'
+      counterColor: '#e6e8eb'
+      fgColor: '#61afef'
+      filterColor: '#61afef'
+      highlightColor: '#c678dd'
+  help:
+    bgColor: '#282c34'
+    fgColor: '#e6e8eb'
+    keyColor: '#e5c07b'
+    numKeyColor: '#61afef'
+    sectionColor: '#c678dd'
+  info:
+    fgColor: '#e6e8eb'
+    sectionColor: '#98c379'
+  prompt:
+    bgColor: '#282c34'
+    fgColor: '#e6e8eb'
+    suggestColor: '#d19a66'
+  views:
+    charts:
+      bgColor: '#282c34'
+      defaultChartColors:
+      - '#98c379'
+      - '#e86671'
+      defaultDialColors:
+      - '#98c379'
+      - '#e86671'
+    help:
+      bgColor: '#282c34'
+      fgColor: '#e6e8eb'
+      indicator:
+        fgColor: '#61afef'
+    logs:
+      bgColor: '#282c34'
+      fgColor: '#e6e8eb'
+      indicator:
+        bgColor: '#282c34'
+        fgColor: '#61afef'
+        toggleOffColor: '#e6e8eb'
+        toggleOnColor: '#e86671'
+    table:
+      bgColor: '#282c34'
+      cursorBgColor: '#61afef'
+      cursorFgColor: '#21252b'
+      fgColor: '#e5c07b'
+      header:
+        bgColor: '#282c34'
+        fgColor: '#e6e8eb'
+        sorterColor: '#d19a66'
+      markColor: '#d19a66'
+    xray:
+      bgColor: '#282c34'
+      cursorColor: '#e6e8eb'
+      fgColor: '#61afef'
+      graphicColor: '#d19a66'
+      showIcons: false
+    yaml:
+      colonColor: '#e6e8eb'
+      keyColor: '#e86671'
+      valueColor: '#e6e8eb'

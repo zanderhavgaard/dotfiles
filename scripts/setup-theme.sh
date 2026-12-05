@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Theme settings that can't live in a config file.
 # Everything else is declarative and linked by symlink-configs.sh:
-#   gtk-3.0/ and gtk-4.0/ (settings.ini + Tokyo Night CSS, gtk-4.0/tokyonight.css),
-#   qt6ct/qt6ct.conf + qt6ct/colors/tokyonight.conf (Fusion style),
+#   gtk-3.0/ and gtk-4.0/ (settings.ini + One Dark CSS, gtk-4.0/onedark.css),
+#   qt6ct/qt6ct.conf + qt6ct/colors/onedark.conf (Fusion style),
 #   qt5ct/qt5ct.conf for the odd Qt5 app (applications/vlc.desktop)
 # Cursor theme for niri clients is set in niri/config.kdl's cursor {} block.
 #

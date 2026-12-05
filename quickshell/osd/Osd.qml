@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import qs
 import qs.services
 
-// A pill near the bottom of the screen, for a moment:
+// A card on screen for a moment:
 //  - levels: volume / mic / brightness as a bar (bottom centre)
 //  - media: play state + track when the player changes track or pauses
 //    (top-right corner, under the bar)
@@ -103,22 +103,21 @@ Scope {
             anchors.top: corner
             anchors.right: corner
             margins.bottom: 40 - Theme.shadowPad
-            margins.top: Theme.gap + Theme.barSize + Theme.gap - Theme.shadowPad
+            margins.top: Theme.barGap + Theme.barSize + Theme.gap - Theme.shadowPad
             exclusionMode: ExclusionMode.Ignore
-            implicitWidth: pill.width + Theme.shadowPad + (corner ? Theme.gap : Theme.shadowPad)
-            implicitHeight: pill.height + 2 * Theme.shadowPad
+            implicitWidth: panel.width + Theme.shadowPad + (corner ? Theme.gap : Theme.shadowPad)
+            implicitHeight: panel.height + 2 * Theme.shadowPad
             color: "transparent"
             mask: Region {}   // never takes input
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "qs-osd"
 
             Card {
-                id: pill
+                id: panel
                 x: Theme.shadowPad
                 y: Theme.shadowPad
                 width: root.mode === "media" ? 420 : 320
                 height: root.mode === "media" ? 64 : 48
-                radius: height / 2
 
                 // -- level ------------------------------------------------
                 RowLayout {
@@ -142,13 +141,13 @@ Scope {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 6
-                        radius: 3
+                        radius: Theme.radiusSmall
                         color: Theme.bgHighlight
 
                         Rectangle {
                             width: root.muted ? 0 : parent.width * root.level
                             height: parent.height
-                            radius: 3
+                            radius: Theme.radiusSmall
                             color: root.kind === "mic" ? Theme.yellow : Theme.accent
                             Behavior on width { NumberAnimation { duration: 90 } }
                         }
@@ -171,17 +170,17 @@ Scope {
                     anchors.rightMargin: 24
                     spacing: 12
 
-                    // play state in a tinted circle
+                    // play/pause glyph in a tinted square, as on the bar's media ring
                     Rectangle {
                         implicitWidth: 40
                         implicitHeight: 40
-                        radius: 20
-                        color: Qt.alpha(Theme.magenta, 0.16)
+                        radius: Theme.radius
+                        color: Qt.alpha(Theme.purple, 0.16)
 
                         Icon {
                             anchors.centerIn: parent
-                            text: root.player && root.player.isPlaying ? Theme.glyph.play : Theme.glyph.pause
-                            color: Theme.magenta
+                            text: root.player && root.player.isPlaying ? Theme.glyph.pause : Theme.glyph.play
+                            color: Theme.purple
                             font.pixelSize: 18
                         }
                     }

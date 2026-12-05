@@ -1,6 +1,6 @@
 import QtQuick
 
-// Interface text. Mono and Caps build on it.
+// Interface text. Mono and Icon build on it.
 Text {
     color: Theme.fg
     font.family: Theme.sans

@@ -52,8 +52,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.18)
         width: 580
-        height: content.implicitHeight + 2
-        radius: 16
+        height: content.implicitHeight
 
         // swallow clicks so they don't reach the close-on-click area
         MouseArea {
@@ -62,9 +61,7 @@ PanelWindow {
 
         Column {
             id: content
-            x: 1
-            y: 1
-            width: parent.width - 2
+            width: parent.width
 
             // search field
             Item {
@@ -148,7 +145,7 @@ PanelWindow {
 
                         width: parent.width - 16
                         height: 48
-                        radius: 10
+                        radius: Theme.radiusSmall
                         color: isSelected ? Theme.bgVisual : "transparent"
 
                         MouseArea {
@@ -165,7 +162,7 @@ PanelWindow {
                             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                             width: 32
                             height: 32
-                            radius: 8
+                            radius: Theme.radiusSmall
                             color: icon.visible ? "transparent" : Theme.bgHighlight
 
                             IconImage {

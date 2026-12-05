@@ -1,8 +1,9 @@
 import QtQuick
 import qs
 
-// One bar item: an icon and/or a short value. Hoverable (a rounded
-// highlight), clickable, scrollable; a HoverCard child follows containsMouse.
+// One bar item as a segment (see Tile.qml): an icon and/or a short value,
+// edged by a seam. Hover lifts it when it's clickable; scrollable; a
+// HoverCard child follows containsMouse.
 WheelArea {
     id: root
 
@@ -10,12 +11,15 @@ WheelArea {
     property string text
     property color iconColor: Theme.fgDark
     property color textColor: Theme.fg
+    // which edge gets the 1px seam (see Seams.qml)
+    property bool seamLeft: false
+    property bool seamRight: false
 
     signal leftClicked
     signal rightClicked
 
-    implicitWidth: content.width + 14
-    implicitHeight: Theme.barSize - 12
+    implicitWidth: content.width + 20
+    implicitHeight: Theme.tileHeight
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
@@ -24,10 +28,9 @@ WheelArea {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.radiusSmall
-        color: Theme.bgHighlight
-        opacity: root.containsMouse && root.cursorShape === Qt.PointingHandCursor ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        color: root.containsMouse && root.cursorShape === Qt.PointingHandCursor
+            ? Theme.bgHighlight : Theme.tile
+        Behavior on color { ColorAnimation { duration: 120 } }
     }
 
     Row {
@@ -48,4 +51,6 @@ WheelArea {
             color: root.textColor
         }
     }
+
+    Seams { atLeft: root.seamLeft; atRight: root.seamRight }
 }

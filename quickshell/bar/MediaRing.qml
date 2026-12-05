@@ -5,7 +5,7 @@ import qs.services
 
 // Now playing: a ring that fills with the track's progress around a
 // play/pause glyph. Click: play/pause, right-click: next, scroll: skip.
-// Only there while a player is.
+// Bar.qml hides its tile while there's no player.
 WheelArea {
     id: root
 
@@ -13,9 +13,8 @@ WheelArea {
     readonly property real progress: player && player.length > 0
         ? Math.max(0, Math.min(1, player.position / player.length)) : 0
 
-    visible: player !== null
-    implicitWidth: 30
-    implicitHeight: 30
+    implicitWidth: 24
+    implicitHeight: 24
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
@@ -48,22 +47,22 @@ WheelArea {
             strokeColor: Theme.bgHighlight
             strokeWidth: 2.5
             fillColor: "transparent"
-            PathAngleArc { centerX: 15; centerY: 15; radiusX: 12; radiusY: 12; startAngle: 0; sweepAngle: 360 }
+            PathAngleArc { centerX: 12; centerY: 12; radiusX: 9.5; radiusY: 9.5; startAngle: 0; sweepAngle: 360 }
         }
         ShapePath {
-            strokeColor: Theme.magenta
+            strokeColor: Theme.purple
             strokeWidth: 2.5
             fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            PathAngleArc { centerX: 15; centerY: 15; radiusX: 12; radiusY: 12; startAngle: -90; sweepAngle: 360 * root.progress }
+            capStyle: ShapePath.FlatCap
+            PathAngleArc { centerX: 12; centerY: 12; radiusX: 9.5; radiusY: 9.5; startAngle: -90; sweepAngle: 360 * root.progress }
         }
     }
 
     Icon {
         anchors.centerIn: parent
         text: root.player && root.player.isPlaying ? Theme.glyph.pause : Theme.glyph.play
-        color: root.containsMouse ? Theme.fg : Theme.magenta
-        font.pixelSize: 13
+        color: root.containsMouse ? Theme.fg : Theme.purple
+        font.pixelSize: 11
     }
 
     MediaCard { anchorItem: root }

@@ -52,7 +52,7 @@ ColumnLayout {
                 width: parent.width - 10
                 implicitWidth: rowContent.implicitWidth + 2 * Theme.inset + root.depth * Theme.inset
                 implicitHeight: 28
-                radius: 6
+                radius: Theme.radiusSmall
                 color: area.containsMouse && entry.modelData.enabled ? Theme.bgHighlight : "transparent"
 
                 RowLayout {

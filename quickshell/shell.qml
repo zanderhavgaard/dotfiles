@@ -1,4 +1,5 @@
-// Tokyo Night, refined: floating top bar, OSD, notifications, launcher, lock.
+// One Dark (dark), square: top bar (docked or floating, Theme.barGap), OSD,
+// notifications, launcher, lock.
 // Run: `qs` (config lives in ~/.config/quickshell, symlinked from dotfiles).
 // IPC: `qs ipc show` lists every target and function (launcher, osd,
 //      notifications, lock).

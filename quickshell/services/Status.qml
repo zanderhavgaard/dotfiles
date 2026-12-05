@@ -133,7 +133,8 @@ Singleton {
     // so a restart can't leave the screen kept awake
     property bool idleInhibited: false
 
-    // click the clock to switch; remembered in ~/.local/state/quickshell/.../ui.json
+    // English/Japanese for the clock's date and the workspace numerals; click
+    // the clock to switch. Remembered in ~/.local/state/quickshell/.../ui.json
     property alias japaneseDate: ui.japaneseDate
 
     FileView {

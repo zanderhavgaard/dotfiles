@@ -1,9 +1,11 @@
 # reload config with ctrl+shift+,
 # theme = "Kanagawa Wave"
-theme = "TokyoNight Night"
+# theme = "TokyoNight Night"
+# themes/onedark-dark, from onedark.nvim
+theme = "onedark-dark"
 font-family = "MartianMono Nerd Font"
 font-size = 12
-background-opacity = 0.9
+background-opacity = 0.95
 window-decoration = none
 tab-inherit-working-directory = true
 window-inherit-working-directory = false

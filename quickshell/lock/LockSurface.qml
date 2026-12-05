@@ -82,13 +82,13 @@ Item {
 
         Item { width: 1; height: 44 }
 
-        // password pill: one dot per typed character
+        // password box: one dot per typed character
         Rectangle {
             id: box
             anchors.horizontalCenter: parent.horizontalCenter
             width: 340
             height: 48
-            radius: height / 2
+            radius: Theme.radius
             color: Qt.alpha(Theme.bgDark, 0.85)
             border.width: 1
             border.color: root.lock.status === "wrong" ? Theme.red
@@ -139,7 +139,7 @@ Item {
                     Rectangle {
                         width: 8
                         height: 8
-                        radius: 4
+                        radius: Theme.radiusSmall
                         color: Theme.fg
                     }
                 }

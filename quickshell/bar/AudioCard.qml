@@ -40,7 +40,9 @@ InfoCard {
         const muted = node.audio.muted;
         const rows = [
             { label: "device", value: node.description || node.nickname || node.name },
-            { label: input ? "level" : "volume", value: Math.round(node.audio.volume * 100) + "%" },
+            { label: input ? "level" : "volume", value: Math.round(node.audio.volume * 100) + "%",
+              meter: node.audio.volume, meterColor: muted ? Theme.gutter : (input ? Theme.yellow : Theme.fg),
+              color: muted ? Theme.subtext : (input ? Theme.yellow : Theme.fg) },
             { label: "state", value: muted ? "muted" : (input ? "live" : "on"),
               color: muted ? Theme.subtext : (input ? Theme.yellow : Theme.fg) },
             { label: "" },
@@ -54,11 +56,14 @@ InfoCard {
                 const name = appName(s);
                 if (seen[name]) continue;
                 seen[name] = true;
-                rows.push({
+                // output streams get their own level as a meter
+                const row = {
                     label: input ? "listening" : "playing",
                     value: name + (!input && s.audio ? " · " + Math.round(s.audio.volume * 100) + "%" : ""),
                     color: input ? Theme.yellow : Theme.fg,
-                });
+                };
+                if (!input && s.audio) row.meter = s.audio.volume;
+                rows.push(row);
             }
         }
         return rows;

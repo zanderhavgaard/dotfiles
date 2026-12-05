@@ -27,7 +27,9 @@ Item {
     Image {
         id: wallpaper
         anchors.fill: parent
-        source: root.lock.wallpaper !== "" ? "file://" + encodeURI(root.lock.wallpaper) : ""
+        // each path segment encoded, so a '#' or '?' in a name doesn't end the path
+        source: root.lock.wallpaper !== ""
+            ? "file://" + root.lock.wallpaper.split("/").map(encodeURIComponent).join("/") : ""
         // it's blurred anyway: no need to decode a 6K wallpaper per screen
         sourceSize: Qt.size(Math.max(1, Math.round(width / 2)), Math.max(1, Math.round(height / 2)))
         fillMode: Image.PreserveAspectCrop
@@ -57,18 +59,21 @@ Item {
         anchors.verticalCenterOffset: -40
         spacing: 0
 
-        Label {
+        // the time as a readout, the date in caps (as on the bar)
+        Mono {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(clock.date, "hh:mm")
-            font.pixelSize: 112
+            font.pixelSize: 96
             font.weight: Font.Light
         }
 
-        Label {
+        Caps {
             anchors.horizontalCenter: parent.horizontalCenter
+            topPadding: 6
             text: Theme.englishDateLong(clock.date)
             color: Theme.fgDark
-            font.pixelSize: 18
+            font.pixelSize: 13
+            font.letterSpacing: 2.4
         }
 
         Label {
@@ -120,12 +125,12 @@ Item {
                 }
             }
 
-            Label {
+            Caps {
                 anchors { left: lockIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 visible: root.lock.password === ""
-                text: root.lock.status === "checking" ? "" : "Password"
+                text: root.lock.status === "checking" ? "" : "password"
                 color: Theme.subtext
-                font.pixelSize: 14
+                font.pixelSize: 11
             }
 
             Row {
@@ -190,7 +195,7 @@ Item {
         }
 
         // status line under the box
-        Label {
+        Caps {
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: 12
             height: 30
@@ -201,23 +206,49 @@ Item {
             color: root.lock.status === "wrong" || root.lock.status === "error" ? Theme.red
                 : root.lock.status === "ok" ? Theme.green
                 : Theme.fgDark
-            font.pixelSize: 13
+            font.pixelSize: 11
         }
     }
 
-    // ---- footer ----------------------------------------------------------
-    Label {
-        anchors { left: parent.left; bottom: parent.bottom; margins: 20 }
-        text: Quickshell.env("USER") + "@" + hostnameFile.text().trim()
-            + (root.preview ? "  ·  preview" : "")
-        color: Theme.subtext
+    // ---- footer: caps label + readout pairs, as on the bar ---------------
+    component Readout: Column {
+        property string label
+        property string value
+        property color valueColor: Theme.fg
+        spacing: 2
+        Caps { text: parent.label; color: Theme.subtext }
+        Mono { text: parent.value; color: parent.valueColor; font.pixelSize: 13 }
+    }
+
+    Row {
+        anchors { left: parent.left; bottom: parent.bottom; margins: 24 }
+        spacing: 28
+
+        Readout {
+            label: "user"
+            value: Quickshell.env("USER") + "@" + hostnameFile.text().trim()
+        }
+        Readout {
+            visible: root.preview
+            label: "mode"
+            value: "preview"
+            valueColor: Theme.yellow
+        }
     }
 
     // the keyboard layout matters when typing a password
-    Label {
-        anchors { right: parent.right; bottom: parent.bottom; margins: 20 }
-        text: (Status.hasBattery ? "battery " + Status.batteryPercent + "%" + (Status.charging ? " charging" : "") + "  ·  " : "")
-            + "keyboard " + Niri.layoutShort
-        color: Theme.subtext
+    Row {
+        anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
+        spacing: 28
+
+        Readout {
+            visible: Status.hasBattery
+            label: "bat" + (Status.charging ? " · ac" : "")
+            value: Status.batteryPercent
+        }
+        Readout {
+            label: "kb"
+            value: Niri.layoutShort
+        }
     }
 }

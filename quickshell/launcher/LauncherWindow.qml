@@ -14,7 +14,9 @@ PanelWindow {
     property string query: ""
     property int selected: 0
 
-    readonly property var results: launcher.appResults(query)
+    // every match (for the count), and the top 8 shown
+    readonly property var matches: launcher.appResults(query)
+    readonly property var results: matches.slice(0, 8)
 
     onQueryChanged: selected = 0
 
@@ -84,13 +86,21 @@ PanelWindow {
                     font.pixelSize: 15
                 }
 
+                // how many match, in the bar's caps
+                Caps {
+                    id: count
+                    anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
+                    text: win.matches.length + (win.matches.length === 1 ? " app" : " apps")
+                    color: Theme.subtext
+                }
+
                 TextInput {
                     id: input
                     anchors {
                         left: prompt.right
                         leftMargin: 12
-                        right: parent.right
-                        rightMargin: 20
+                        right: count.left
+                        rightMargin: 12
                         verticalCenter: parent.verticalCenter
                     }
                     focus: true
@@ -119,7 +129,7 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 12; rightMargin: 12 }
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     height: 1
                     color: Theme.bgHighlight
                 }
@@ -220,40 +230,37 @@ PanelWindow {
                     }
                 }
 
-                Label {
+                Caps {
                     visible: win.results.length === 0
                     leftPadding: 12
-                    topPadding: 8
-                    bottomPadding: 8
+                    topPadding: 10
+                    bottomPadding: 10
                     text: "no matches"
                     color: Theme.subtext
-                    font.pixelSize: 12
                 }
             }
 
-            // footer
+            // footer: key hints in caps, the key bright
             Rectangle {
-                x: 12
-                width: parent.width - 24
+                width: parent.width
                 height: 1
                 color: Theme.bgHighlight
             }
             Item {
                 width: parent.width
-                height: 34
+                height: 30
 
                 Row {
-                    anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
-                    spacing: 16
+                    anchors { left: parent.left; leftMargin: 20; verticalCenter: parent.verticalCenter }
+                    spacing: 18
 
                     Repeater {
                         model: [["↵", "open"], ["⇥", "next"], ["esc", "close"]]
-                        delegate: Label {
+                        delegate: Row {
                             required property var modelData
-                            text: "<font color=\"" + Theme.fg + "\">" + modelData[0] + "</font> " + modelData[1]
-                            textFormat: Text.StyledText
-                            color: Theme.subtext
-                            font.pixelSize: 11
+                            spacing: 6
+                            Caps { text: modelData[0]; color: Theme.fg }
+                            Caps { text: modelData[1]; color: Theme.subtext }
                         }
                     }
                 }

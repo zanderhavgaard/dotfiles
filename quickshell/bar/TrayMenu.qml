@@ -47,22 +47,9 @@ PanelWindow {
             anchors.fill: parent
         }
 
-        Item {
+        CardHeader {
             id: header
-            width: parent.width
-            height: 34
-
-            Label {
-                anchors { left: parent.left; leftMargin: Theme.inset; right: parent.right; rightMargin: Theme.inset; verticalCenter: parent.verticalCenter }
-                text: root.trayItem ? root.trayItem.tooltipTitle || root.trayItem.title || root.trayItem.id : ""
-                font.weight: Font.DemiBold
-                elide: Text.ElideRight
-            }
-            Rectangle {
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Theme.inset; rightMargin: Theme.inset }
-                height: 1
-                color: Theme.bgHighlight
-            }
+            title: root.trayItem ? root.trayItem.tooltipTitle || root.trayItem.title || root.trayItem.id : ""
         }
 
         TrayMenuList {

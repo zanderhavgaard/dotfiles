@@ -1,56 +1,61 @@
 import QtQuick
+import QtQuick.Layouts
 import qs
 
-// One bar item as a segment (see Tile.qml): an icon and/or a short value,
-// edged by a seam. Hover lifts it when it's clickable; scrollable; a
-// HoverCard child follows containsMouse.
+// A clickable panel (Panel.qml): caps label, then an icon and/or a short
+// value, or custom children in their place. Hover lifts it when it's
+// clickable (cursorShape stays the pointing hand); scrollable; a HoverCard
+// child follows containsMouse.
 WheelArea {
     id: root
 
+    default property alias content: panel.content
+    property alias label: panel.label
+    property alias labelColor: panel.labelColor
+    property alias labelFont: panel.labelFont
+    property alias meter: panel.meter
+    property alias meterColor: panel.meterColor
     property string icon
     property string text
     property color iconColor: Theme.fgDark
     property color textColor: Theme.fg
-    // which edge gets the 1px seam (see Seams.qml)
-    property bool seamLeft: false
-    property bool seamRight: false
 
     signal leftClicked
     signal rightClicked
 
-    implicitWidth: content.width + 20
-    implicitHeight: Theme.tileHeight
+    implicitWidth: panel.implicitWidth
+    implicitHeight: panel.implicitHeight
+    // in the bar's RowLayout, never squeezed below the readout (Media opts out)
+    Layout.minimumWidth: implicitWidth
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     cursorShape: Qt.PointingHandCursor
 
     onClicked: mouse => mouse.button === Qt.RightButton ? rightClicked() : leftClicked()
 
-    Rectangle {
+    Panel {
+        id: panel
         anchors.fill: parent
-        color: root.containsMouse && root.cursorShape === Qt.PointingHandCursor
-            ? Theme.bgHighlight : Theme.tile
-        Behavior on color { ColorAnimation { duration: 120 } }
-    }
+        lit: root.containsMouse && root.cursorShape === Qt.PointingHandCursor
 
-    Row {
-        id: content
-        anchors.centerIn: parent
-        spacing: 6
+        Row {
+            visible: root.icon !== "" || root.text !== ""
+            spacing: 6
 
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.icon !== ""
-            text: root.icon
-            color: root.iconColor
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.icon !== ""
+                text: root.icon
+                color: root.iconColor
+                font.pixelSize: Theme.readoutSize + 3
+            }
+            Mono {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.text !== ""
+                text: root.text
+                color: root.textColor
+                font.pixelSize: Theme.readoutSize
+            }
         }
-        Mono {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.text !== ""
-            text: root.text
-            color: root.textColor
-        }
     }
-
-    Seams { atLeft: root.seamLeft; atRight: root.seamRight }
 }

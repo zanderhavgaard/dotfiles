@@ -43,8 +43,9 @@ InfoCard {
         if (!dev) return [{ label: "battery", value: "none" }];
         const pct = dev.energyCapacity > 0 ? Math.round(100 * dev.energy / dev.energyCapacity) : 0;
         const rows = [
-            { label: "charge", value: pct + "% · " + dev.energy.toFixed(1) + " / " + dev.energyCapacity.toFixed(1) + " Wh",
-              color: pct <= 15 ? Theme.red : pct <= 30 ? Theme.yellow : Theme.fg },
+            { label: "charge", value: pct + "%", meter: pct / 100,
+              color: pct <= 15 ? Theme.red : pct <= 30 ? Theme.yellow : Theme.green },
+            { label: "energy", value: dev.energy.toFixed(1) + " / " + dev.energyCapacity.toFixed(1) + " Wh" },
             { label: "state", value: stateText(dev.state) },
         ];
         if (dev.state === UPowerDeviceState.Discharging && duration(dev.timeToEmpty))

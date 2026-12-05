@@ -15,9 +15,28 @@ Singleton {
 
     readonly property string scripts: Quickshell.env("HOME") + "/dotfiles/scripts"
 
+    // Apps and terminals started from the shell get their own systemd scope
+    // (app-quickshell-<name>-<random>.scope, as other launchers name them)
+    // instead of staying in quickshell.service, where their memory counted as
+    // the shell's and restarting quickshell (after every config edit) killed
+    // them. Short-lived helpers (niri msg, brightnessctl) don't need this.
+    function scoped(cmd, name, workingDirectory) {
+        const id = String(name).split("/").pop().replace(/[^A-Za-z0-9:_.]/g, "_");
+        const unit = "app-quickshell-" + id + "-" + Math.floor(Math.random() * 1e9).toString(36) + ".scope";
+        // execDetached can't take a working directory from QML: env -C does it
+        const cd = workingDirectory ? ["env", "-C", workingDirectory] : [];
+        return ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--slice=app.slice",
+                "--unit=" + unit, "--"].concat(cd, cmd);
+    }
+
+    // start an app, detached, in its own scope
+    function runApp(cmd, name, workingDirectory) {
+        Quickshell.execDetached(scoped(cmd, name || cmd[0], workingDirectory));
+    }
+
     // run a command in a terminal window
     function inTerminal(cmd) {
-        Quickshell.execDetached(["ghostty", "-e"].concat(cmd));
+        runApp(["ghostty", "-e"].concat(cmd), "ghostty");
     }
 
     // ---- audio ------------------------------------------------------------
@@ -45,11 +64,28 @@ Singleton {
     }
 
     // ---- media ------------------------------------------------------------
-    // the player to report on: whichever is playing, else the first one
+    // the player to report on: whichever is playing, else the one that played
+    // last (so pausing it doesn't swap in another app's track), else the first
     // (playerctld is a proxy that mirrors another player; skipped)
     readonly property MprisPlayer player: {
         const ps = Mpris.players.values.filter(p => !p.dbusName.includes("playerctld"));
-        return ps.find(p => p.isPlaying) ?? ps[0] ?? null;
+        return ps.find(p => p.isPlaying)
+            ?? (lastPlaying && ps.includes(lastPlaying) ? lastPlaying : null)
+            ?? ps[0] ?? null;
+    }
+    // nulls itself when that player goes away
+    property MprisPlayer lastPlaying: null
+
+    Instantiator {
+        model: Mpris.players
+        delegate: Connections {
+            required property MprisPlayer modelData
+            target: modelData
+            function onIsPlayingChanged() {
+                if (modelData.isPlaying) root.lastPlaying = modelData;
+            }
+            Component.onCompleted: if (modelData.isPlaying) root.lastPlaying = modelData
+        }
     }
 
     // ---- screen brightness ----------------------------------------------
@@ -115,6 +151,7 @@ Singleton {
     FileView {
         id: profileFile
         path: "/sys/firmware/acpi/platform_profile"
+        printErrors: false   // absent on desktops; reloaded every 5s
     }
 
     // brightness and profile: sysfs reads only, no processes
@@ -313,7 +350,8 @@ Singleton {
     // opens paru in a terminal; recount once the window closes
     Process {
         id: paruProc
-        command: ["ghostty", "-e", "paru"]
+        // scoped like any app: a paru/makepkg build can take gigabytes
+        command: root.scoped(["ghostty", "-e", "paru"], "paru")
         onExited: {
             updatesProc.running = true;
             staleProc.running = true;

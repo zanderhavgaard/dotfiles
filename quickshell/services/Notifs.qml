@@ -117,7 +117,10 @@ Singleton {
                 root.removePopup(old.key);
                 if (old.notif) old.notif.dismiss();
             }
+            // not while the center is open: it's already on screen there, and
+            // it would pop up (critical ones for good) once the center closes
             const popUp = () => {
+                if (root.centerOpen) return;
                 if (!root.dnd || n.urgency === NotificationUrgency.Critical) root.addPopup(key);
             };
             popUp();
@@ -133,8 +136,10 @@ Singleton {
                 });
                 popUp();
             };
-            n.summaryChanged.connect(refresh);
-            n.bodyChanged.connect(refresh);
+            // summary and body usually change together: refresh once
+            const refreshSoon = () => Qt.callLater(refresh);
+            n.summaryChanged.connect(refreshSoon);
+            n.bodyChanged.connect(refreshSoon);
 
             // the app (or a timeout) closed it: keep the record, drop the
             // live object and its popup. Transient ones don't belong in history.

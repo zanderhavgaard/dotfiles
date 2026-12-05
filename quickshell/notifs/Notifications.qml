@@ -11,13 +11,13 @@ import qs.services
 Scope {
     id: root
 
-    // small outlined button in the center's header
+    // small framed caps button in the center's header
     component HeaderButton: MouseArea {
         id: hb
         property string text
         property bool highlight: false
-        implicitWidth: hbText.implicitWidth + 20
-        implicitHeight: 24
+        implicitWidth: hbText.implicitWidth + 18
+        implicitHeight: 22
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
 
@@ -28,12 +28,11 @@ Scope {
             border.width: 1
             border.color: hb.highlight ? Theme.yellow : Theme.gutter
         }
-        Label {
+        Caps {
             id: hbText
             anchors.centerIn: parent
             text: hb.text
             color: hb.highlight ? Theme.yellow : hb.containsMouse ? Theme.fg : Theme.fgDark
-            font.pixelSize: 11
         }
     }
 
@@ -71,9 +70,10 @@ Scope {
                     // clicking a popup just tucks it away into the center
                     onClicked: Notifs.hidePopup(modelData)
 
-                    // expireTimeout is in seconds; <= 0 means "server decides"
+                    // expireTimeout is in seconds; <= 0 means "server decides".
+                    // Held while hovered, and starts over when the mouse leaves.
                     Timer {
-                        running: !popup.critical
+                        running: !popup.critical && !popup.hovered
                         interval: popup.modelData.notif && popup.modelData.notif.expireTimeout > 0
                             ? popup.modelData.notif.expireTimeout * 1000 : 6000
                         onTriggered: Notifs.hidePopup(popup.modelData)
@@ -114,49 +114,21 @@ Scope {
                 focus: true
                 Keys.onEscapePressed: Notifs.centerOpen = false
 
-                // header: Notifications 3 ....... (dnd) (clear)
-                Item {
+                // header: NOTIFICATIONS · 3 ....... [DND] [CLEAR ALL]
+                CardHeader {
                     id: header
-                    width: parent.width
-                    height: 48
+                    barHeight: 40
+                    title: "notifications" + (Notifs.count > 0 ? " · " + Notifs.count : "")
 
-                    Row {
-                        anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                        spacing: 8
-
-                        Label {
-                            text: "Notifications"
-                            font.pixelSize: 14
-                            font.weight: Font.DemiBold
-                        }
-                        Mono {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: Notifs.count > 0
-                            text: Notifs.count
-                            color: Theme.subtext
-                        }
+                    HeaderButton {
+                        text: Notifs.dnd ? "do not disturb" : "dnd off"
+                        highlight: Notifs.dnd
+                        onClicked: Notifs.dnd = !Notifs.dnd
                     }
-
-                    Row {
-                        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                        spacing: 6
-
-                        HeaderButton {
-                            text: Notifs.dnd ? "Do not disturb" : "DND off"
-                            highlight: Notifs.dnd
-                            onClicked: Notifs.dnd = !Notifs.dnd
-                        }
-                        HeaderButton {
-                            visible: Notifs.count > 0
-                            text: "Clear all"
-                            onClicked: Notifs.clearAll()
-                        }
-                    }
-
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 12; rightMargin: 12 }
-                        height: 1
-                        color: Theme.bgHighlight
+                    HeaderButton {
+                        visible: Notifs.count > 0
+                        text: "clear all"
+                        onClicked: Notifs.clearAll()
                     }
                 }
 
@@ -183,12 +155,11 @@ Scope {
                         inCenter: true
                     }
 
-                    Label {
+                    Caps {
                         visible: Notifs.count === 0
                         anchors.centerIn: parent
-                        text: "All caught up"
+                        text: "all caught up"
                         color: Theme.subtext
-                        font.pixelSize: 13
                     }
                 }
             }

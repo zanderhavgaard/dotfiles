@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
@@ -116,99 +115,119 @@ Scope {
                 id: panel
                 x: Theme.shadowPad
                 y: Theme.shadowPad
-                width: root.mode === "media" ? 420 : 320
-                height: root.mode === "media" ? 64 : 48
+                width: root.mode === "media" ? 400 : 280
+                height: root.mode === "media" ? 58 : 64
 
-                // -- level ------------------------------------------------
-                RowLayout {
+                // -- level: like a bar panel, scaled up ---------------------
+                //   VOLUME                     MUTED
+                //   45
+                //   ████████▌▏▏▏▏▏▏▏▏▏  (ten segments)
+                Item {
+                    id: levelBox
                     visible: root.mode === "level"
                     anchors.fill: parent
-                    anchors.leftMargin: 20
-                    anchors.rightMargin: 20
-                    spacing: 14
 
-                    Icon {
-                        Layout.preferredWidth: 18
-                        horizontalAlignment: Text.AlignHCenter
-                        text: root.kind === "lum" ? Theme.glyph.brightness
-                            : root.kind === "mic" ? (root.muted ? Theme.glyph.micOff : Theme.glyph.mic)
-                            : root.muted ? Theme.glyph.volumeOff
-                            : Theme.glyph.volume[Math.min(2, Math.floor(root.level * 3))]
-                        color: root.muted ? Theme.subtext : Theme.fg
-                        font.pixelSize: 17
+                    readonly property color hue: root.kind === "vol" ? Theme.fg : Theme.yellow
+
+                    Caps {
+                        id: levelLabel
+                        anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 10 }
+                        text: root.kind === "lum" ? "brightness" : root.kind === "mic" ? "microphone" : "volume"
+                        color: root.kind === "mic" && !root.muted ? Theme.yellow : Theme.fgDark
                     }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        implicitHeight: 6
-                        radius: Theme.radiusSmall
-                        color: Theme.bgHighlight
-
-                        Rectangle {
-                            width: root.muted ? 0 : parent.width * root.level
-                            height: parent.height
-                            radius: Theme.radiusSmall
-                            color: root.kind === "mic" ? Theme.yellow : Theme.accent
-                            Behavior on width { NumberAnimation { duration: 90 } }
-                        }
+                    Caps {
+                        anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 10 }
+                        visible: root.muted
+                        text: "muted"
+                        color: Theme.subtext
                     }
-
                     Mono {
-                        Layout.preferredWidth: 28
-                        horizontalAlignment: Text.AlignRight
+                        anchors { left: parent.left; leftMargin: 16; top: levelLabel.bottom; topMargin: 1 }
                         text: root.muted ? "off" : Math.round(root.level * 100)
                         color: root.muted ? Theme.subtext : Theme.fg
-                        font.pixelSize: 12
+                        font.pixelSize: 20
+                        font.weight: Font.DemiBold
+                    }
+
+                    // ten segments along the foot, filled up to the level
+                    Row {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
+                        height: 5
+                        spacing: 2
+
+                        Repeater {
+                            model: 10
+                            Rectangle {
+                                required property int index
+                                width: (parent.width - 9 * parent.spacing) / 10
+                                height: parent.height
+                                color: Theme.bgHighlight
+
+                                Rectangle {
+                                    // the part of this segment the level covers
+                                    width: root.muted ? 0 : parent.width * Math.max(0, Math.min(1, root.level * 10 - parent.index))
+                                    height: parent.height
+                                    color: levelBox.hue
+                                    Behavior on width { NumberAnimation { duration: 90 } }
+                                }
+                            }
+                        }
                     }
                 }
 
-                // -- media ------------------------------------------------
-                RowLayout {
+                // -- media: like the bar's now-playing panel -----------------
+                //   NOW PLAYING                     FOOYIN
+                //   Title  Artist
+                //   ▔▔▔▔▔▔▔▔▔▔───────────────────── (progress)
+                Item {
+                    id: mediaBox
                     visible: root.mode === "media" && root.player !== null
                     anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 24
-                    spacing: 12
 
-                    // play/pause glyph in a tinted square, as on the bar's media ring
-                    Rectangle {
-                        implicitWidth: 40
-                        implicitHeight: 40
-                        radius: Theme.radius
-                        color: Qt.alpha(Theme.purple, 0.16)
+                    readonly property bool timed: root.player !== null && root.player.length > 0
 
-                        Icon {
-                            anchors.centerIn: parent
-                            text: root.player && root.player.isPlaying ? Theme.glyph.pause : Theme.glyph.play
-                            color: Theme.purple
-                            font.pixelSize: 18
-                        }
+                    Caps {
+                        id: mediaLabel
+                        anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 11 }
+                        text: root.player && root.player.isPlaying ? "now playing" : "paused"
+                        color: Theme.purple
                     }
-
-                    Column {
-                        Layout.fillWidth: true
-                        spacing: 1
-
-                        Label {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: root.player ? root.player.trackTitle : ""
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                        }
-                        Label {
-                            width: parent.width
-                            visible: text !== ""
-                            elide: Text.ElideRight
-                            text: root.player ? root.player.trackArtist : ""
-                            color: Theme.fgDark
-                        }
-                    }
-
-                    Label {
+                    Caps {
+                        anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 11 }
                         text: root.player ? root.player.identity : ""
                         color: Theme.subtext
-                        font.pixelSize: 11
+                    }
+                    Row {
+                        anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; top: mediaLabel.bottom; topMargin: 2 }
+                        spacing: 8
+
+                        Label {
+                            id: mediaTitle
+                            width: Math.min(implicitWidth, parent.width)
+                            elide: Text.ElideRight
+                            text: root.player ? root.player.trackTitle : ""
+                            font.pixelSize: 14
+                        }
+                        Label {
+                            visible: text !== "" && mediaTitle.width < parent.width - 40
+                            width: Math.min(implicitWidth, parent.width - mediaTitle.width - 8)
+                            elide: Text.ElideRight
+                            text: root.player ? root.player.trackArtist : ""
+                            color: Theme.subtext
+                            font.pixelSize: 14
+                        }
+                    }
+                    Rectangle {
+                        visible: mediaBox.timed
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
+                        height: 2
+                        color: Theme.bgHighlight
+
+                        Rectangle {
+                            width: root.player && mediaBox.timed ? parent.width * Math.max(0, Math.min(1, root.player.position / root.player.length)) : 0
+                            height: parent.height
+                            color: Theme.purple
+                        }
                     }
                 }
             }

@@ -3,8 +3,9 @@ import Quickshell
 import qs
 
 // A card that pops up below a bar item while it's hovered, after a short
-// delay so sweeping the mouse along the bar doesn't flash it.
-//   Title ........ aside
+// delay so sweeping the mouse along the bar doesn't flash it. Styled like
+// the rack bar: a hairline frame, a caps header.
+//   TITLE ........ ASIDE
 //   (children)
 //   footer hint
 PopupWindow {
@@ -54,28 +55,10 @@ PopupWindow {
             topPadding: 4
             bottomPadding: 8
 
-            Item {
+            CardHeader {
                 visible: root.title !== ""
-                width: parent.width
-                height: 34
-
-                Label {
-                    anchors { left: parent.left; leftMargin: Theme.inset; verticalCenter: parent.verticalCenter }
-                    text: root.title
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                }
-                Label {
-                    anchors { right: parent.right; rightMargin: Theme.inset; verticalCenter: parent.verticalCenter }
-                    text: root.aside
-                    color: Theme.subtext
-                    font.pixelSize: 11
-                }
-                Rectangle {
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Theme.inset; rightMargin: Theme.inset }
-                    height: 1
-                    color: Theme.bgHighlight
-                }
+                title: root.title
+                aside: root.aside
             }
 
             Column {

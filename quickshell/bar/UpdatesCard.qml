@@ -3,7 +3,7 @@ import qs
 import qs.services
 
 // Hover card below the update count: package, old → new version.
-// Kernel packages are yellow, since they mean a reboot afterwards.
+// Kernel and firmware packages are yellow, since they mean a reboot afterwards.
 HoverCard {
     id: root
 
@@ -15,7 +15,8 @@ HoverCard {
     readonly property int maxRows: 20
 
     function isKernel(name) {
-        return name === "linux" || /^linux-(lts|zen|hardened|rt|firmware)/.test(name);
+        // the kernels themselves and firmware; not -headers / -docs
+        return /^linux(-(lts|zen|hardened|rt))?$/.test(name) || name.startsWith("linux-firmware");
     }
 
     Repeater {

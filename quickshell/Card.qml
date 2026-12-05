@@ -1,16 +1,17 @@
 import QtQuick
 import QtQuick.Effects
 
-// A floating surface: square, borderless, set apart by bg_d and a soft
-// shadow. Its window needs Theme.shadowPad of transparent room around it for
-// the shadow. Set border.width to outline one (critical notifications).
+// A floating surface: square, bg_d in a 1px hairline frame (like the rack
+// bar's panels), on a soft shadow. Its window needs Theme.shadowPad of
+// transparent room around it for the shadow. Recolour the border to flag one
+// (critical notifications are red).
 Rectangle {
     property bool shadow: true
 
     color: Theme.bgDark
     radius: Theme.radius
-    border.width: 0
-    border.color: Theme.gutter
+    border.width: 1
+    border.color: Theme.bgHighlight
 
     RectangularShadow {
         z: -1

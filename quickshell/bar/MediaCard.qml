@@ -2,7 +2,7 @@ import QtQuick
 import qs
 import qs.services
 
-// Hover card for the now-playing ring: track, artist, album, position.
+// Hover card for the now-playing panel: track, artist, album, position.
 HoverCard {
     id: root
 
@@ -12,12 +12,6 @@ HoverCard {
     aside: player ? player.identity : ""
     footer: "click: play/pause · right: next · scroll: skip"
     cardWidth: 320
-
-    // 225 -> "3:45"
-    function time(s) {
-        s = Math.max(0, Math.floor(s));
-        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    }
 
     Column {
         x: Theme.inset
@@ -72,13 +66,13 @@ HoverCard {
             Mono {
                 id: times
                 anchors { left: parent.left; bottom: parent.bottom }
-                text: root.player ? root.time(root.player.position) : ""
+                text: root.player ? Theme.trackTime(root.player.position) : ""
                 color: Theme.subtext
                 font.pixelSize: 10
             }
             Mono {
                 anchors { right: parent.right; bottom: parent.bottom }
-                text: root.player ? root.time(root.player.length) : ""
+                text: root.player ? Theme.trackTime(root.player.length) : ""
                 color: Theme.subtext
                 font.pixelSize: 10
             }

@@ -39,17 +39,36 @@ MouseArea {
             delegate: Column {
                 id: col
                 required property var modelData
-                readonly property real total: modelData.windows.reduce((s, w) => s + w.height, 0)
-                spacing: 2
+                readonly property var windows: modelData.windows
+                // tall stacks pack tighter
+                spacing: windows.length > 3 ? 1 : 2
+                // the windows' edges, top to foot: each gets up to 3px, the
+                // rest is shared by height. Rounding edges rather than heights
+                // keeps the stack exactly root.height tall.
+                readonly property var edges: {
+                    const n = windows.length;
+                    const room = Math.max(0, Math.round(root.height) - spacing * (n - 1));
+                    const least = Math.min(3, Math.floor(room / n));
+                    const spare = room - n * least;
+                    const total = windows.reduce((s, w) => s + w.height, 0);
+                    const out = [0];
+                    let acc = 0;
+                    for (let i = 0; i < n; i++) {
+                        acc += windows[i].height;
+                        const share = total > 0 ? acc / total : (i + 1) / n;
+                        out.push(Math.round((i + 1) * least + spare * share));
+                    }
+                    return out;
+                }
 
                 Repeater {
-                    model: col.modelData.windows
+                    model: col.windows
 
                     delegate: Rectangle {
                         required property var modelData
+                        required property int index
                         width: Math.max(3, Math.round(col.modelData.width / root.outputWidth * root.full))
-                        height: Math.max(3, Math.round(modelData.height / col.total
-                            * (root.implicitHeight - 2 * (col.modelData.windows.length - 1))))
+                        height: col.edges[index + 1] - col.edges[index]
                         radius: Theme.radiusSmall
                         color: modelData.focused ? Theme.accent
                              : modelData.shown ? Theme.fgDark

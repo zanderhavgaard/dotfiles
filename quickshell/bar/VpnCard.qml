@@ -21,7 +21,7 @@ InfoCard {
         if (nb.management.connected) {
             if (nb.netbirdIp) rows.push({ label: "address", value: nb.netbirdIp });
             if (nb.fqdn) rows.push({ label: "name", value: nb.fqdn });
-            rows.push({ label: "peers", value: nb.peers.connected + " / " + nb.peers.total + " connected" });
+            if (nb.peers) rows.push({ label: "peers", value: nb.peers.connected + " / " + nb.peers.total + " connected" });
         }
         if (nb.management.url) rows.push({ label: "management", value: nb.management.url.replace(/^https?:\/\//, "").replace(/:443$/, "") });
         return rows;

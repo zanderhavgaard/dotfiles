@@ -5,10 +5,11 @@ import qs
 import qs.services
 
 // One notification record (see services/Notifs.qml), used by both the
-// popups and the notification center.
-//   [icon]  Summary ................ age  ×
+// popups and the notification center. Caps along the top, like the bar.
+//   [icon]  APP NAME ................ 5 MIN  ×
+//           Summary
 //           body
-//           [action] [action]
+//           [ACTION] [ACTION]
 // × dismisses it for good. Action buttons only exist while the app still
 // has the notification open.
 Card {
@@ -17,6 +18,8 @@ Card {
     required property var record
     property bool inCenter: false
     readonly property bool critical: record.urgency === NotificationUrgency.Critical
+    // anywhere on the card, buttons included (a HoverHandler sees through them)
+    readonly property bool hovered: cardHover.hovered
 
     signal clicked
 
@@ -25,9 +28,12 @@ Card {
     // in the center: flat, one step up from the panel
     shadow: !inCenter
     color: inCenter ? Theme.bg : Theme.bgDark
-    // borderless like every card; critical ones get a red outline
-    border.width: critical ? 1 : 0
-    border.color: Theme.red
+    // framed like every card; critical ones in red
+    border.color: critical ? Theme.red : Theme.bgHighlight
+
+    HoverHandler {
+        id: cardHover
+    }
 
     MouseArea {
         id: hover
@@ -72,32 +78,28 @@ Card {
         y: 14
         spacing: 4
 
-        // summary + age (or × while hovered)
+        // app name + age (or × while hovered)
         Item {
             width: parent.width
-            height: summary.implicitHeight
+            height: appName.implicitHeight
 
-            Label {
-                id: summary
+            Caps {
+                id: appName
                 anchors { left: parent.left; right: age.left; rightMargin: 8 }
-                text: card.record.summary || card.record.appName || "Notification"
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
+                text: (card.critical ? "critical · " : "") + (card.record.appName || "notification")
+                color: card.critical ? Theme.red : Theme.fgDark
                 elide: Text.ElideRight
             }
-            Label {
+            Caps {
                 id: age
-                anchors { right: parent.right; top: parent.top; topMargin: 1 }
+                anchors { right: parent.right; top: parent.top }
                 visible: !hover.containsMouse && !closeArea.containsMouse
                 text: Notifs.age(card.record)
                 color: Theme.subtext
-                font.pixelSize: 11
             }
             MouseArea {
                 id: closeArea
-                anchors { right: parent.right; top: parent.top; topMargin: -4 }
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: 22
                 height: 22
                 visible: hover.containsMouse || containsMouse
@@ -120,11 +122,17 @@ Card {
         }
 
         Label {
+            id: summary
+            // the app name is already in the header; with no summary, only a
+            // body-less notification needs a line here
+            visible: text !== ""
             width: parent.width
-            visible: card.record.summary !== "" && card.record.appName !== ""
-            text: card.record.appName
-            color: Theme.subtext
-            font.pixelSize: 11
+            text: card.record.summary || (card.record.body ? "" : "Notification")
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
         }
 
         Label {
@@ -153,7 +161,7 @@ Card {
                     required property NotificationAction modelData
                     required property int index
                     implicitWidth: actionText.implicitWidth + 24
-                    implicitHeight: 28
+                    implicitHeight: 26
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: modelData.invoke()
@@ -166,10 +174,11 @@ Card {
                         border.width: 1
                         border.color: action.index === 0 ? Theme.accent : Theme.gutter
                     }
-                    Label {
+                    Caps {
                         id: actionText
                         anchors.centerIn: parent
                         text: action.modelData.text
+                        color: action.containsMouse || action.index === 0 ? Theme.fg : Theme.fgDark
                     }
                 }
             }

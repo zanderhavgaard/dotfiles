@@ -277,9 +277,9 @@ PanelWindow {
                 Tray { id: tray }
             }
 
-            // the date over local time, then UTC. Click switches the date (and
-            // the workspace numerals) between SAT 5 DEC and 十二月五日 土曜日;
-            // hover shows the world clock
+            // the date over two times, local and UTC, each with its zone. Click
+            // switches the date (and the workspace numerals) between SAT 5 DEC
+            // and 十二月五日 土曜日; hover shows the world clock
             Module {
                 id: clockPanel
                 Layout.leftMargin: bar.groupSpace
@@ -287,31 +287,48 @@ PanelWindow {
 
                 WorldClock { anchorItem: clockPanel }
 
-                Row {
-                    spacing: 18
+                Column {
+                    spacing: 1
 
-                    Column {
-                        spacing: 1
-                        Caps {
-                            text: Status.japaneseDate ? Theme.kanjiDate(clock.date) : Theme.englishDate(clock.date)
-                            font.family: Status.japaneseDate ? Theme.japanese : Theme.sans
-                            font.pixelSize: Theme.capsSize + (Status.japaneseDate ? 1 : 0)
-                            font.letterSpacing: Status.japaneseDate ? 0 : 1.2
-                        }
-                        Mono {
-                            text: Qt.formatTime(clock.date, "hh:mm")
-                            font.pixelSize: Theme.clockSize
-                            font.weight: Font.DemiBold
-                        }
+                    Caps {
+                        text: Status.japaneseDate ? Theme.kanjiDate(clock.date) : Theme.englishDate(clock.date)
+                        font.family: Status.japaneseDate ? Theme.japanese : Theme.sans
+                        font.pixelSize: Theme.capsSize + (Status.japaneseDate ? 1 : 0)
+                        font.letterSpacing: Status.japaneseDate ? 0 : 1.2
                     }
-                    // "2026-12-05T13:32:00.000Z" -> 13:32
-                    Column {
-                        spacing: 1
-                        Caps { text: "utc" }
-                        Mono {
-                            text: clock.date.toISOString().slice(11, 16)
-                            color: Theme.fgDark
-                            font.pixelSize: Theme.clockSize
+                    Row {
+                        spacing: 14
+
+                        // 13:32 CET: "t" is the system zone's abbreviation, so
+                        // it follows DST (CEST) and travel
+                        Row {
+                            spacing: 5
+                            Mono {
+                                id: localTime
+                                text: Qt.formatTime(clock.date, "hh:mm")
+                                font.pixelSize: Theme.clockSize
+                                font.weight: Font.DemiBold
+                            }
+                            Caps {
+                                anchors.baseline: localTime.baseline
+                                text: Qt.formatTime(clock.date, "t")
+                                color: Theme.subtext
+                            }
+                        }
+                        // 12:32 UTC, from "2026-12-05T12:32:00.000Z"
+                        Row {
+                            spacing: 5
+                            Mono {
+                                id: utcTime
+                                text: clock.date.toISOString().slice(11, 16)
+                                color: Theme.fgDark
+                                font.pixelSize: Theme.clockSize
+                            }
+                            Caps {
+                                anchors.baseline: utcTime.baseline
+                                text: "utc"
+                                color: Theme.subtext
+                            }
                         }
                     }
                 }

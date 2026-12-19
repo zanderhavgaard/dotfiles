@@ -67,6 +67,7 @@ Singleton {
         bellOff: "\u{f0a91}",
         awake: "\u{f0176}",
         sleepy: "\u{f06ca}",
+        power: "\u{f0425}",
         search: "\u{f0349}",
         close: "\u{f0156}",
         lock: "\u{f033e}",

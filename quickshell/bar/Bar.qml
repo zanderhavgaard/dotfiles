@@ -10,7 +10,7 @@ import qs.services
 // with a meter along the foot. Panels in a group sit Theme.panelGap apart,
 // groups Theme.groupGap. Left is where you are, right is the machine:
 //   WORKSPACE  COLUMNS │ NOW PLAYING ......... KERNEL UPDATES │ MIC VOL │
-//   BRI BAT │ WIFI VPN │ KB NOTIF IDLE │ tray │ SAT 05 DEC  UTC
+//   BRI BAT │ WIFI VPN │ KB NOTIF IDLE POWER │ tray │ SAT 05 DEC  UTC
 // Docked (Theme.barGap 0: full width, flush, no shadow) or floating.
 PanelWindow {
     id: bar
@@ -269,6 +269,16 @@ PanelWindow {
                 text: Status.idleInhibited ? "awake" : "auto"
                 textColor: Status.idleInhibited ? Theme.yellow : Theme.subtext
                 onLeftClicked: Status.idleInhibited = !Status.idleInhibited
+            }
+
+            // the power menu (power/PowerMenu.qml): lock, sleep, log out,
+            // restart, shut down
+            Module {
+                label: "power"
+                labelColor: Power.open ? Theme.accent : Theme.fgDark
+                icon: Theme.glyph.power
+                iconColor: Power.open ? Theme.accent : Theme.subtext
+                onLeftClicked: Power.open = !Power.open
             }
 
             Panel {

@@ -1,8 +1,8 @@
 // One Dark (dark), square: top bar (docked or floating, Theme.barGap), OSD,
-// notifications, launcher, lock.
+// notifications, launcher, power menu, lock.
 // Run: `qs` (config lives in ~/.config/quickshell, symlinked from dotfiles).
 // IPC: `qs ipc show` lists every target and function (launcher, osd,
-//      notifications, lock).
+//      notifications, power, lock).
 //
 // Auto-reload is off: a reload while the session is locked might release the
 // lock before it's re-taken. After editing, run:
@@ -16,6 +16,7 @@ import qs.osd
 import qs.notifs
 import qs.launcher
 import qs.lock
+import qs.power
 
 ShellRoot {
     settings.watchFiles: false
@@ -29,5 +30,6 @@ ShellRoot {
     Osd {}
     Notifications {}
     Launcher {}
+    PowerMenu {}
     Lock {}
 }

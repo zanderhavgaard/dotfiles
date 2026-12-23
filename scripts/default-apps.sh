@@ -33,8 +33,8 @@ xdg-mime default thunar.desktop inode/directory
 # Editor for plain text / source code
 xdg-mime default nvim.desktop text/plain
 
-# Optional: register kitty as your default terminal (if your DE honors x-scheme-handler/terminal)
-xdg-mime default kitty.desktop x-scheme-handler/terminal
+# Optional: register ghostty as your default terminal (if your DE honors x-scheme-handler/terminal)
+xdg-mime default com.mitchellh.ghostty.desktop x-scheme-handler/terminal
 
 # Verification
 echo "Default web browser:    $(xdg-settings get default-web-browser)"

@@ -14,3 +14,13 @@ gui:
     markedBaseCommitBgColor: ["#e5c07b"]
     unstagedChangesColor: ["#e86671"]
     defaultFgColor: ["#c8ccd4"]
+git:
+  # the builtin diff renderer (default since v0.69) has hardcoded colours; git's
+  # own diff uses the terminal palette, and delta is themed in git/config.
+  # | switches between them
+  diffRenderers:
+    - type: rawGit
+      name: git
+    # side by side only when the panel is at least 160 columns wide
+    - command: delta --dark --paging=never --width={{width}} --side-by-side=160
+    - type: builtin

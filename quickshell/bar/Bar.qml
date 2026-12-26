@@ -9,7 +9,7 @@ import qs.services
 // Module.qml) on a darker rail, each a caps label over a readout, levels
 // with a meter along the foot. Panels in a group sit Theme.panelGap apart,
 // groups Theme.groupGap. Left is where you are, right is the machine:
-//   WORKSPACE  COLUMNS │ NOW PLAYING ......... KERNEL UPDATES │ MIC VOL │
+//   WORKSPACE  COLUMNS │ NOW PLAYING ......... KERNEL NEWS UPDATES PACNEW FW │ MIC VOL │
 //   BRI BAT │ WIFI VPN │ KB NOTIF IDLE POWER │ tray │ SAT 05 DEC  UTC
 // Docked (Theme.barGap 0: full width, flush, no shadow) or floating.
 PanelWindow {
@@ -109,7 +109,8 @@ PanelWindow {
             }
 
             // ---- right: system, audio, power, network, misc, tray, clock ---
-            // -- system: kernel, updates
+            // -- system: kernel, then what needs doing (each only when there's
+            // something): news, updates, pacnew, firmware
             // the running kernel; REBOOT in yellow once linux was upgraded under it
             Module {
                 Layout.leftMargin: bar.groupSpace
@@ -118,6 +119,29 @@ PanelWindow {
                 text: Status.kernel
                 textColor: Status.kernelStale ? Theme.yellow : Theme.fgDark
                 cursorShape: Qt.ArrowCursor
+            }
+
+            // Arch news since the last full upgrade, to read before updating.
+            // hover: the titles; click: the post (or the news page for several)
+            Module {
+                id: news
+                visible: Status.newsList.length > 0
+                label: "news"
+                labelColor: Theme.yellow
+                text: Status.newsList.length
+                onLeftClicked: Status.openNews()
+
+                ListCard {
+                    anchorItem: news
+                    title: "Arch news"
+                    aside: "since the last upgrade"
+                    footer: "click to read"
+                    nameWidth: 330
+                    rows: Status.newsList.map(n => ({
+                        name: n.title,
+                        detail: Qt.formatDate(new Date(n.date), "d MMM").toLowerCase()
+                    }))
+                }
             }
 
             // hover: the package list; click: paru
@@ -130,6 +154,49 @@ PanelWindow {
                 onLeftClicked: Status.runUpdates()
 
                 UpdatesCard { anchorItem: updates }
+            }
+
+            // unmerged config files; hover: the paths, click: pacdiff
+            Module {
+                id: pacnew
+                visible: Status.pacnewList.length > 0
+                label: "pacnew"
+                labelColor: Theme.orange
+                text: Status.pacnewList.length
+                onLeftClicked: Status.runPacdiff()
+
+                ListCard {
+                    anchorItem: pacnew
+                    title: "Unmerged config"
+                    aside: Status.pacnewList.length + " files"
+                    footer: "click to merge with pacdiff"
+                    rows: Status.pacnewList.map(p => ({ name: p }))
+                }
+            }
+
+            // firmware from fwupd; hover: device, old → new (red: fixes CVEs
+            // or marked urgent), click: fwupdmgr update
+            Module {
+                id: firmware
+                visible: Status.firmwareList.length > 0
+                readonly property bool urgent: Status.firmwareList.some(f => f.urgent)
+                label: "fw"
+                labelColor: urgent ? Theme.red : Theme.orange
+                text: Status.firmwareList.length
+                onLeftClicked: Status.runFirmwareUpdate()
+
+                ListCard {
+                    anchorItem: firmware
+                    title: "Firmware"
+                    aside: Status.firmwareList.length + " pending"
+                    footer: "click to update with fwupdmgr"
+                    nameWidth: 200
+                    rows: Status.firmwareList.map(f => ({
+                        name: f.name,
+                        detail: f.from + " → " + f.to,
+                        color: f.urgent ? Theme.red : Theme.fg
+                    }))
+                }
             }
 
             // -- audio: mic, output

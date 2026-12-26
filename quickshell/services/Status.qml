@@ -8,8 +8,9 @@ import Quickshell.Services.UPower
 import QtQuick
 
 // System state for the bars and their hover cards: audio, media, brightness,
-// battery, power profile, network, VPN, kernel, pending updates, plus the UI
-// toggles shared between bars (idle inhibitor, date language).
+// battery, power profile, network, VPN, kernel, pending updates, .pacnew
+// files, Arch news, firmware updates, plus the UI toggles shared between bars
+// (idle inhibitor, date language).
 Singleton {
     id: root
 
@@ -347,19 +348,25 @@ Singleton {
         }
     }
 
-    // opens paru in a terminal; recount once the window closes
+    // opens paru in a terminal; recount once the window closes (an upgrade
+    // can leave a reboot, .pacnew files and read news behind)
     Process {
         id: paruProc
         // scoped like any app: a paru/makepkg build can take gigabytes
         command: root.scoped(["ghostty", "-e", "paru"], "paru")
-        onExited: {
-            updatesProc.running = true;
-            staleProc.running = true;
-        }
+        onExited: root.recheckLocal()
     }
 
     function runUpdates() {
         paruProc.running = true;
+    }
+
+    // the cheap, local checks
+    function recheckLocal() {
+        updatesProc.running = true;
+        staleProc.running = true;
+        pacnewProc.running = true;
+        lastUpgradeProc.running = true;
     }
 
     Timer {
@@ -367,9 +374,142 @@ Singleton {
         running: true
         repeat: true
         triggeredOnStart: true
+        onTriggered: root.recheckLocal()
+    }
+
+    // the network and fwupd ones, hourly
+    Timer {
+        interval: 60 * 60 * 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
         onTriggered: {
-            updatesProc.running = true;
-            staleProc.running = true;
+            newsProc.running = true;
+            firmwareProc.running = true;
         }
+    }
+
+    // ---- .pacnew / .pacsave files -----------------------------------------
+    // config files where a package shipped a new default that isn't merged
+    property var pacnewList: []   // ["/etc/fstab.pacnew", ...]
+
+    Process {
+        id: pacnewProc
+        // pacman db mode: only the active config files, no filesystem walk
+        command: ["pacdiff", "--output", "--nocolor"]
+        stdout: StdioCollector {
+            onStreamFinished: root.pacnewList = text.split("\n").filter(l => l.trim() !== "")
+        }
+    }
+
+    // pacdiff in a terminal, sudo for the merges; recount once it closes.
+    // DIFFPROG is set here: the service's environment doesn't have fish's EDITOR.
+    Process {
+        id: pacdiffProc
+        command: root.scoped(["ghostty", "-e", "env", "DIFFPROG=nvim -d", "pacdiff", "--sudo"], "pacdiff")
+        onExited: pacnewProc.running = true
+    }
+
+    function runPacdiff() {
+        pacdiffProc.running = true;
+    }
+
+    // ---- Arch news --------------------------------------------------------
+    // news posted since the last full upgrade (what paru -Pw calls new):
+    // read it before upgrading, it's where manual interventions are announced
+    property var newsFeed: []     // [{ title, link, date }], newest first
+    property real lastUpgrade: 0  // ms, the last "starting full system upgrade"
+    readonly property var newsList: lastUpgrade > 0 ? newsFeed.filter(n => n.date > lastUpgrade) : []
+
+    Process {
+        id: lastUpgradeProc
+        command: ["sh", "-c", "grep -F 'starting full system upgrade' /var/log/pacman.log | tail -n 1"]
+        stdout: StdioCollector {
+            // [2026-12-20T11:51:16+0100] [PACMAN] starting full system upgrade
+            onStreamFinished: {
+                const m = text.match(/^\[([^\]]+)([+-]\d\d)(\d\d)\]/);
+                if (m) root.lastUpgrade = Date.parse(m[1] + m[2] + ":" + m[3]);
+            }
+        }
+    }
+
+    Process {
+        id: newsProc
+        command: ["curl", "--fail", "--silent", "--max-time", "20", "https://archlinux.org/feeds/news/"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const items = text.match(/<item>[\s\S]*?<\/item>/g);
+                if (!items) return;   // offline or a bad response: keep the last feed
+                root.newsFeed = items.map(item => ({
+                    title: root.unescapeXml((item.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ""),
+                    link: (item.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "https://archlinux.org/news/",
+                    date: root.parseRfc822((item.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || "")
+                }));
+            }
+        }
+        // at login the network may not be up yet: try again in a minute
+        onExited: code => { if (code !== 0) newsRetry.restart(); }
+    }
+
+    Timer {
+        id: newsRetry
+        interval: 60 * 1000
+        onTriggered: newsProc.running = true
+    }
+
+    function unescapeXml(s) {
+        return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"")
+            .replace(/&#39;/g, "'").replace(/&amp;/g, "&").trim();
+    }
+
+    // "Tue, 08 Dec 2026 15:42:33 +0000" -> ms (Date.parse only promises ISO)
+    function parseRfc822(s) {
+        const m = s.match(/(\d{1,2}) (\w{3}) (\d{4}) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d)/);
+        if (!m) return 0;
+        const month = "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[2]) / 3 + 1;
+        const pad = n => String(n).padStart(2, "0");
+        return Date.parse(m[3] + "-" + pad(month) + "-" + pad(m[1]) + "T" + m[4] + m[5] + ":" + m[6]);
+    }
+
+    // one item: that post; more: the news page
+    function openNews() {
+        runApp(["xdg-open", newsList.length === 1 ? newsList[0].link : "https://archlinux.org/news/"]);
+    }
+
+    // ---- firmware updates -------------------------------------------------
+    // from fwupd (LVFS); the metadata is refreshed by fwupd-refresh.timer
+    property var firmwareList: []   // [{ name, from, to, urgent }]
+
+    Process {
+        id: firmwareProc
+        // --json disables every prompt; the checks would only add prompts
+        command: ["fwupdmgr", "get-updates", "--json", "--no-unreported-check", "--no-metadata-check"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let devices;
+                try { devices = JSON.parse(text).Devices || []; } catch (e) { return; }
+                root.firmwareList = devices.filter(d => (d.Releases || []).length > 0).map(d => {
+                    const r = d.Releases[0];   // the newest
+                    return {
+                        name: d.Name || "device",
+                        from: d.Version || "?",
+                        to: r.Version || "?",
+                        // LVFS lists the CVEs a release fixes in Issues
+                        urgent: (r.Issues || []).length > 0 || r.Urgency === "high" || r.Urgency === "critical"
+                    };
+                });
+            }
+        }
+    }
+
+    // fwupdmgr update in a terminal (it asks polkit and offers the reboot)
+    Process {
+        id: fwupdProc
+        command: root.scoped(["ghostty", "-e", "fwupdmgr", "update"], "fwupdmgr")
+        onExited: firmwareProc.running = true
+    }
+
+    function runFirmwareUpdate() {
+        fwupdProc.running = true;
     }
 }

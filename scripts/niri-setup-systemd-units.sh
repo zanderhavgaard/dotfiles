@@ -2,8 +2,7 @@
 
 # add background systemd units as dependencies of niri-session
 #
-# Note that the mako and waybar units are provided by the packages
-# the rest are symlinked from this directory via the systemd symlink script
+# The units are symlinked from this directory via the systemd symlink script
 #
 # NOTE:
 # some of these apps might have autostart entries,

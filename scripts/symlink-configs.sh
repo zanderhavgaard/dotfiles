@@ -4,7 +4,7 @@
 
 configs=$(ls -d */)
 
-ignored_directories="archive scripts wlr-randr xkb systemd applications ssh"
+ignored_directories="archive scripts xkb systemd applications ssh"
 
 for config in $configs; do
   # if config is in ignroed_directories, skip it

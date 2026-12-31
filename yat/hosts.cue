@@ -15,4 +15,18 @@ hosts: {
 		"media", "musicLibrary", "optical",
 		"fonts", "nerdFonts",
 	]
+
+	// ThinkPad X250 (Intel Broadwell)
+	phobos: modules: [
+		"base", "maintenance",
+		"intel", "laptop", "keyboard",
+		"networking", "vpn",
+		"audio", "niri", "theming", "japaneseInput",
+		"shell", "cliTools", "diagnostics",
+		"helix", "neovim",
+		"development", "python", "ai",
+		"terminals", "browsers", "chat", "apps",
+		"media",
+		"fonts", "nerdFonts",
+	]
 }

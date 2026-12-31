@@ -6,6 +6,14 @@ modules: amd: packages: [
 	"vulkan-radeon",
 ]
 
+// Intel graphics from Broadwell on; intel-media-driver is for hardware video decoding
+modules: intel: packages: [
+	"intel-ucode",
+	"mesa",
+	"vulkan-intel",
+	"intel-media-driver",
+]
+
 modules: framework: packages: ["framework-system"]
 
 // see: https://wiki.archlinux.org/title/TLP
@@ -20,7 +28,7 @@ modules: laptop: {
 		"ethtool",
 		"smartmontools",
 		"brightnessctl",
-		"bolt",
+		"bolt", // thunderbolt/usb4
 	]
 	units: ["tlp.service"]
 }

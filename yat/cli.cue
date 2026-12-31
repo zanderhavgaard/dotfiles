@@ -33,6 +33,7 @@ modules: cliTools: {
 		"go-yq",
 		"gum",
 		"handlr-regex",
+		"hub",
 		"jq",
 		"just",
 		"magic-wormhole",

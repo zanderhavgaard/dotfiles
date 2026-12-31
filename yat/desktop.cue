@@ -63,9 +63,8 @@ modules: theming: {
 	packages: [
 		"adw-gtk-theme",
 		"adwaita-icon-theme",
-		"breeze-icons",
+		"breeze-icons", // Papirus-Dark falls back to it
 		"capitaine-cursors",
-		"materia-gtk-theme",
 		"papirus-icon-theme",
 		"kvantum",
 		"kvantum-qt5",
@@ -74,13 +73,9 @@ modules: theming: {
 		"qt6ct",
 	]
 	aurPackages: [
-		"arc-gtk-theme",
-		"catppuccin-cursors-mocha",
-		"catppuccin-gtk-theme-mocha",
 		"colloid-cursors-git",
 		"colloid-gtk-theme-git",
 		"colloid-icon-theme-git",
-		"kvantum-theme-catppuccin-git",
 		"plasma6-themes-colloid-git",
 	]
 }
